@@ -245,6 +245,7 @@ const EPINGLES_MAX = 3;   // nombre maximum de news épinglées affichées en ha
 
 // News : la plus récente en premier. "image", "lien", "texteLien" et "couleur" (rouge, bleu, vert, blanc, violet, turquoise ou orange ; or par défaut) sont facultatifs.
 // Dans "texte" : **gras**, *italique*, __souligné__, et \n pour un retour à la ligne.
+// "masque": true cache la news sur le site (elle reste ici, prête à être affichée plus tard) ; retire la ligne ou mets false pour la publier.
 // "epingle": true affiche un rappel cliquable en haut de la page (la news reste à sa place) ; "epingleJusquau": "AAAA-MM-JJ" le retire tout seul après cette date.
 const NEWS = [
   {
@@ -328,12 +329,14 @@ $("liens").innerHTML = LIENS.map(l =>
   (l.description ? `<span class="carte-desc">${esc(l.description)}</span>` : "") +
   `<span class="carte-go">${esc(l.action || "Accéder")} →</span></a>`).join("");
 
+// News visibles : celles marquées "masque" ne sont jamais affichées
+const NEWS_PUB = NEWS.filter(n => !n.masque);
 const coulNews = n => n.couleur || (n.rouge ? "rouge" : "");
 let pageNews = 1;
 const jourNews = new Date().toLocaleDateString("sv-SE");
-const epingles = NEWS.map((n, i) => ({n, i})).filter(({n}) => n.epingle && (!n.epingleJusquau || n.epingleJusquau >= jourNews)).slice(0, EPINGLES_MAX);
+const epingles = NEWS_PUB.map((n, i) => ({n, i})).filter(({n}) => n.epingle && (!n.epingleJusquau || n.epingleJusquau >= jourNews)).slice(0, EPINGLES_MAX);
 const epingleIdx = new Set(epingles.map(x => x.i));
-const nbPages = Math.max(1, Math.ceil(NEWS.length / NEWS_PAR_PAGE));
+const nbPages = Math.max(1, Math.ceil(NEWS_PUB.length / NEWS_PAR_PAGE));
 
 const carteNews = (n, i) =>
   `<div class="news${n.image ? " avec-image" : ""}${coulNews(n) === "rouge" ? " rouge" : ""}${coulNews(n) && coulNews(n) !== "or" ? " c-" + esc(coulNews(n)) : ""}" id="news-${i}" tabindex="-1">` +
@@ -370,7 +373,7 @@ function ajusterNews() {
 function afficherNews(defiler) {
   pageNews = Math.min(Math.max(1, pageNews), nbPages);
   const debut = (pageNews - 1) * NEWS_PAR_PAGE;
-  $("news-liste").innerHTML = NEWS.length ? NEWS.slice(debut, debut + NEWS_PAR_PAGE).map((n, k) => carteNews(n, debut + k)).join("") :
+  $("news-liste").innerHTML = NEWS_PUB.length ? NEWS_PUB.slice(debut, debut + NEWS_PAR_PAGE).map((n, k) => carteNews(n, debut + k)).join("") :
     `<p class="empty">Pas d’actualité pour le moment.</p>`;
 
   const pg = $("news-pages");
