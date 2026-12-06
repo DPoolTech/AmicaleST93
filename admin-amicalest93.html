@@ -105,6 +105,20 @@ legend{padding:0 8px;color:var(--or);font-family:"Playfair Display",Georgia,seri
 /* Cartes */
 .rv-add{display:flex;gap:10px;margin:0 0 18px}
 .rv-add input{flex:1}
+.galerie-form{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.galerie-form figure{position:relative;margin:0;width:86px}
+.galerie-form img{display:block;width:86px;height:64px;object-fit:cover;border-radius:8px;background:rgba(255,255,255,.07)}
+.galerie-form button{position:absolute;top:3px;right:3px;padding:0;width:24px;height:24px;border-radius:50%;font-size:.8rem;line-height:1;background:rgba(5,10,25,.85)}
+#astuce-titre{color:#ffcf7a}
+.hist-act{display:flex;gap:6px}
+.cartes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:14px}
+.cartes-grid figure{margin:0;padding:10px;border:1px solid var(--bd);border-radius:12px;background:rgba(0,0,0,.25)}
+.cartes-grid img{width:100%;border-radius:10px;display:block}
+.cartes-grid figcaption{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cartes-grid figcaption b{flex:1 1 100%;font-size:.9rem}
+#etat-cle.ok,#etat-visuel.ok,#etat-creation.ok{color:#9be8c2}
+#etat-cle.err,#etat-visuel.err,#etat-creation.err{color:#ff9aa9}
+#dlg-test{width:auto;padding:14px}
 [hidden]{display:none!important}
 @media (max-width:620px){.row{flex-wrap:wrap}.r-act{width:100%;justify-content:flex-start}h1{font-size:1.7rem}}
 </style>
@@ -165,6 +179,7 @@ legend{padding:0 8px;color:var(--or);font-family:"Playfair Display",Georgia,seri
       <button data-t="boutique">🛍️ Boutique</button>
       <button data-t="cartes">🪪 Cartes membres</button>
       <button data-t="reglages">⚙️ Réglages</button>
+      <button data-t="historique">🕘 Historique</button>
       <button data-t="apercu">👁️ Aperçu</button>
     </nav>
 
@@ -174,12 +189,48 @@ legend{padding:0 8px;color:var(--or);font-family:"Playfair Display",Georgia,seri
     </div>
 
     <div id="pane-cartes" hidden>
-      <p class="mut" style="margin-top:0">Une carte révoquée affiche « ⛔ Carte révoquée » quand on scanne son QR code. Saisissez le numéro tel qu’il apparaît sur la page de vérification (ligne « N° »). La liste est publiée dans <b>verif.html</b> : n’y mettez que des numéros, jamais de nom.</p>
-      <div id="rv-ok">
-        <form id="rv-form" class="rv-add"><input type="text" id="rv-num" placeholder="N° de carte" autocomplete="off" required><button type="submit" class="pri">Révoquer</button></form>
-        <div id="rv-liste"></div>
-      </div>
-      <p id="rv-absent" class="mut" hidden>verif.html est introuvable (ou ne contient pas la liste REVOQUEES) : impossible de gérer les cartes depuis ici.</p>
+      <fieldset>
+        <legend>1. Clé de signature</legend>
+        <p class="aide">La clé privée signe les QR codes. Elle reste sur votre ordinateur : elle n’est jamais enregistrée par cette page ni envoyée sur GitHub. Chargez-la à chaque séance.</p>
+        <div class="row-btn" style="margin-top:12px"><label class="btn" style="margin:0;font-weight:400">Charger ma clé privée<input type="file" id="in-cle" accept=".json,application/json" hidden></label></div>
+        <p id="etat-cle" class="aide">Aucune clé chargée.</p>
+        <details>
+          <summary>Créer une nouvelle clé (à ne faire qu’une seule fois)</summary>
+          <p>⚠️ Une nouvelle clé remplace celle de la page de vérification à la prochaine publication : <b>toutes les cartes déjà émises deviendront « non reconnues »</b>. À réserver à une première mise en place ou à une clé perdue ou divulguée.</p>
+          <button type="button" id="btn-cles" class="danger">Créer une nouvelle clé</button>
+        </details>
+      </fieldset>
+      <fieldset>
+        <legend>2. Visuel et réglages</legend>
+        <div class="grille">
+          <div><label for="k-fin">Valable jusqu’au</label><input type="date" id="k-fin"></div>
+          <div><label for="k-debut">Numéro de la prochaine carte</label><input type="text" id="k-debut" inputmode="numeric"></div>
+        </div>
+        <label for="k-base">Adresse de la page de vérification</label>
+        <input type="url" id="k-base">
+        <label>Visuel de la carte <small>(image vierge avec 3 champs blancs et la case Visa)</small></label>
+        <div class="row-btn"><label class="btn" style="margin:0;font-weight:400">Choisir le visuel<input type="file" id="in-visuel" accept="image/*" hidden></label><button type="button" id="btn-visuel-oubli" hidden>Oublier le visuel</button></div>
+        <p id="etat-visuel" class="aide">Aucun visuel : choisissez le fichier du visuel vierge. Il est mémorisé dans ce navigateur, jamais publié.</p>
+        <canvas id="cv-zones" hidden style="width:100%;max-width:440px;border-radius:10px;margin-top:8px;border:1px solid var(--bd)"></canvas>
+      </fieldset>
+      <fieldset>
+        <legend>3. Créer des cartes</legend>
+        <label for="k-liste">Un membre par ligne : <small>NOM;Prénom;JJ/MM/AAAA</small></label>
+        <textarea id="k-liste" placeholder="Nouvel adhérent :&#10;DUPONT;Jean;12/03/1985&#10;&#10;Renouvellement (même numéro, nouvelle date de fin) :&#10;MARTIN;Léa;05/11/1990;12;31/08/2028"></textarea>
+        <p class="aide">Renouvellement : ajoutez après la date de naissance le <b>numéro d’adhérent</b> à conserver, puis si besoin la <b>date de fin</b> propre à cette carte (JJ/MM/AAAA). Sans numéro, la carte reçoit le numéro suivant. Les noms ne quittent jamais cet ordinateur.</p>
+        <div class="row-btn" style="margin-top:12px"><button type="button" id="btn-creer" class="pri">Créer les cartes</button><button type="button" id="btn-tout" hidden>Tout télécharger</button><button type="button" id="btn-csv" hidden>Registre des cartes (CSV)</button></div>
+        <p id="etat-creation" class="aide"></p>
+        <div class="cartes-grid" id="k-cartes"></div>
+      </fieldset>
+      <fieldset>
+        <legend>4. Cartes révoquées</legend>
+        <p class="aide">Une carte révoquée affiche « ⛔ Carte révoquée » au scan. Saisissez son numéro (ligne « N° » de la carte). La liste est publiée dans <b>verif.html</b> : uniquement des numéros, jamais de nom.</p>
+        <div id="rv-ok" style="margin-top:12px">
+          <form id="rv-form" class="rv-add"><input type="text" id="rv-num" placeholder="N° de carte" autocomplete="off" required><button type="submit" class="pri">Révoquer</button></form>
+          <div id="rv-liste"></div>
+        </div>
+        <p id="rv-absent" class="mut" hidden>verif.html est introuvable (ou ne contient pas la liste REVOQUEES) : impossible de gérer les révocations depuis ici.</p>
+      </fieldset>
     </div>
 
     <div id="pane-reg" hidden>
@@ -193,6 +244,9 @@ legend{padding:0 8px;color:var(--or);font-family:"Playfair Display",Georgia,seri
         <label for="r-ban">Bannière du haut</label>
         <div class="img-champ"><input type="text" id="r-ban" data-k="banniere" placeholder="images/logo_topsite.jpeg"><label class="btn" style="margin:0;font-weight:400">Choisir une image<input type="file" accept="image/*" data-img="banniere" hidden></label></div>
         <img class="img-mini" id="m-banniere" alt="" hidden>
+        <label for="r-banm">Bannière pour téléphone <small>(facultatif : image plus haute, affichée sur les écrans étroits)</small></label>
+        <div class="img-champ"><input type="text" id="r-banm" data-k="banniereMobile" placeholder="vide = même bannière que sur ordinateur"><label class="btn" style="margin:0;font-weight:400">Choisir une image<input type="file" accept="image/*" data-img="banniereMobile" hidden></label><button type="button" id="r-banm-del">Retirer</button></div>
+        <img class="img-mini" id="m-banniereMobile" alt="" hidden>
         <label for="r-fond">Fond d’écran <small>(facultatif : image sombre ou floue, 1600 px de large au moins)</small></label>
         <div class="img-champ"><input type="text" id="r-fond" data-k="fondEcran" placeholder="vide = fond noir"><label class="btn" style="margin:0;font-weight:400">Choisir une image<input type="file" accept="image/*" data-img="fondEcran" hidden></label><button type="button" id="r-fond-del">Retirer</button></div>
         <img class="img-mini" id="m-fondEcran" alt="" hidden>
@@ -205,6 +259,17 @@ legend{padding:0 8px;color:var(--or);font-family:"Playfair Display",Georgia,seri
           <div><label for="r-lmax">Lignes visibles avant « Afficher toute la news »</label><input type="number" id="r-lmax" data-k="newsLignesMax" min="2" max="40"></div>
           <div><label for="r-lmin">Lignes minimum à côté d’une image</label><input type="number" id="r-lmin" data-k="newsLignesMin" min="2" max="40"></div>
         </div>
+      </fieldset>
+      <fieldset>
+        <legend>Décor de saison</legend>
+        <label for="r-decor">Décor</label>
+        <select id="r-decor" data-k="decorSaison">
+          <option value="auto">Automatique : flocons en décembre, trèfles du 1er au 17 mars</option>
+          <option value="noel">Toujours les flocons</option>
+          <option value="stpatrick">Toujours les trèfles</option>
+          <option value="aucun">Aucun décor</option>
+        </select>
+        <p class="aide">Discret, il passe derrière le menu et n’apparaît pas chez les personnes qui ont réduit les animations sur leur appareil.</p>
       </fieldset>
       <fieldset>
         <legend>Bouton de contact</legend>
@@ -237,11 +302,17 @@ legend{padding:0 8px;color:var(--or);font-family:"Playfair Display",Georgia,seri
       </fieldset>
       <fieldset>
         <legend>Nettoyage des images</legend>
-        <p class="aide">Repère dans <b>images_news/</b> les images qui ne servent plus à aucune news (par exemple après une suppression). Disponible quand il n’y a pas de modification en attente.</p>
+        <p class="aide">Repère dans <b>images_news/</b> et <b>images_boutique/</b> les images qui ne servent plus (par exemple après une suppression). Disponible quand il n’y a pas de modification en attente.</p>
         <div class="row-btn" style="margin-top:12px"><button type="button" id="cl-scan">Chercher les images inutilisées</button><button type="button" id="cl-del" class="danger" hidden>Supprimer la sélection</button></div>
         <p class="aide" id="cl-msg"></p>
         <div class="img-grid" id="cl-grid"></div>
       </fieldset>
+    </div>
+
+    <div id="pane-hist" hidden>
+      <p class="mut" style="margin-top:0">Les dernières publications du contenu sur GitHub (news, agenda, boutique, réglages). « Reprendre cette version » la charge dans l’éditeur : vérifiez-la dans l’Aperçu, puis publiez pour la remettre en ligne. Les images supprimées entre-temps par le nettoyage ne reviennent pas.</p>
+      <div class="row-btn" style="margin-bottom:14px"><button type="button" id="hist-maj">Actualiser</button></div>
+      <div id="hist-liste"></div>
     </div>
 
     <div id="pane-prev" hidden>
@@ -261,6 +332,8 @@ legend{padding:0 8px;color:var(--or);font-family:"Playfair Display",Georgia,seri
   <button id="save" class="pri" disabled>Enregistrer dans le site</button>
 </div>
 
+<dialog id="dlg-test"><div id="zone-test"></div><div style="text-align:right;margin-top:10px"><button type="button" id="dlg-test-x">Fermer</button></div></dialog>
+
 <dialog id="dlg">
   <form id="form">
     <h2 id="dlg-title"></h2>
@@ -269,6 +342,7 @@ legend{padding:0 8px;color:var(--or);font-family:"Playfair Display",Georgia,seri
       <input type="date" id="f-date" required>
       <label for="f-titre">Titre</label>
       <input type="text" id="f-titre" required autocomplete="off">
+      <p id="astuce-titre" class="aide" hidden>💡 Un titre en minuscules se lit mieux. Pour indiquer la rubrique, commence par une étiquette entre crochets, par exemple <b>[MARCHÉ DE NOËL] Vendredi 11 décembre</b> : elle s’affichera en pastille au-dessus du titre.</p>
     </div>
 
     <div id="g-ev">
@@ -289,11 +363,16 @@ legend{padding:0 8px;color:var(--or);font-family:"Playfair Display",Georgia,seri
       <textarea id="f-texte"></textarea>
       <p class="mut" style="margin:8px 0 2px">Aperçu du texte</p>
       <div id="apercu"></div>
-      <label for="f-img">Image <small>(facultatif)</small></label>
-      <input type="file" id="f-img" accept="image/*">
-      <img id="prev" alt="" hidden>
-      <p class="mut" id="img-name" style="margin:6px 0 0"></p>
-      <button type="button" id="img-del" hidden style="margin-top:6px">Retirer l’image</button>
+      <div id="slot-img-news"><div id="g-img">
+        <label for="f-img" id="f-img-lbl">Image principale <small>(facultatif)</small></label>
+        <input type="file" id="f-img" accept="image/*">
+        <img id="prev" alt="" hidden>
+        <p class="mut" id="img-name" style="margin:6px 0 0"></p>
+        <button type="button" id="img-del" hidden style="margin-top:6px">Retirer l’image</button>
+      </div></div>
+      <label for="f-gal">Autres photos <small>(facultatif : elles défilent quand on agrandit l’image)</small></label>
+      <input type="file" id="f-gal" accept="image/*" multiple>
+      <div class="galerie-form" id="galerie-liste"></div>
       <label for="f-lien">Lien <small>(facultatif, adresse complète en https://)</small></label>
       <input type="url" id="f-lien" placeholder="https://">
       <label for="f-tl">Texte du lien</label>
@@ -322,6 +401,7 @@ legend{padding:0 8px;color:var(--or);font-family:"Playfair Display",Georgia,seri
       <input type="url" id="f-s-url" placeholder="https://tally.so/…">
       <label for="f-s-style">Couleur</label>
       <select id="f-s-style"><option value="">Bleu</option><option value="alt">Rouge</option></select>
+      <div id="slot-img-shop"></div>
     </div>
 
     <div class="actions">
@@ -346,15 +426,15 @@ const riche = s => esc(s)
 const BLOCS = ["REGLAGES", "LIENS", "EVENEMENTS", "NEWS"];
 // Ordre d'écriture des champs connus. Tout autre champ est conservé à la suite : rien n'est jamais perdu.
 const ORDRE = {
-  REGLAGES: ["titre", "banniere", "fondEcran", "piedDePage", "newsParPage", "newsLignesMax", "newsLignesMin", "epinglesMax", "contact", "mentions"],
-  LIENS: ["icone", "texte", "description", "action", "url", "style"],
+  REGLAGES: ["titre", "banniere", "banniereMobile", "fondEcran", "decorSaison", "piedDePage", "newsParPage", "newsLignesMax", "newsLignesMin", "epinglesMax", "contact", "mentions"],
+  LIENS: ["icone", "texte", "description", "action", "url", "style", "image"],
   EVENEMENTS: ["date", "titre", "details", "couleur"],
-  NEWS: ["date", "titre", "texte", "rouge", "couleur", "epingle", "epingleJusquau", "masque", "image", "lien", "texteLien"],
+  NEWS: ["date", "titre", "texte", "rouge", "couleur", "epingle", "epingleJusquau", "masque", "image", "galerie", "lien", "texteLien"],
   contact: ["icone", "texte", "description", "action", "url"],
   mentions: ["association", "forme", "siege", "rna", "telephone", "directeur", "hebergeur", "hebergeurAdresse", "hebergeurTel", "hebergeurSite"]
 };
 const DEF_REG = {
-  titre: "Amicale ST93", banniere: "", fondEcran: "", piedDePage: "Amicale ST93",
+  titre: "Amicale ST93", banniere: "", banniereMobile: "", fondEcran: "", decorSaison: "auto", piedDePage: "Amicale ST93",
   newsParPage: 10, newsLignesMax: 7, newsLignesMin: 5, epinglesMax: 3,
   contact: {icone: "✉️", texte: "Contacter le bureau", description: "", action: "Écrire", url: ""},
   mentions: {association: "Amicale ST93", forme: "Association régie par la loi du 1er juillet 1901", siege: "", rna: "", telephone: "", directeur: "",
@@ -370,10 +450,11 @@ const ENTETE = `/* =============================================================
 const DOCS = {
   REGLAGES: `// Réglages généraux : titre, images, affichage des news, bouton de contact, mentions légales.`,
   LIENS: `// Cartes de la boutique : "icone", "texte", "description" et "action" s'affichent sur la carte.
-// style: "" = bleu, "alt" = rouge.`,
+// style: "" = bleu, "alt" = rouge. "image" (facultatif) : photo affichée à la place de l'icône.`,
   EVENEMENTS: `// Évènements : date au format AAAA-MM-JJ. Les dates passées disparaissent toutes seules.
 // "couleur" (facultatif) : "or", "rouge", "bleu", "vert", "blanc", "violet", "turquoise" ou "orange" (sinon : le prochain en or, les autres en rouge).`,
-  NEWS: `// News : la plus récente en premier. "image", "lien", "texteLien" et "couleur" sont facultatifs.
+  NEWS: `// News : la plus récente en premier. "image", "galerie" (autres photos), "lien", "texteLien" et "couleur" sont facultatifs.
+// Une étiquette entre crochets en tête du titre ([MARCHÉ DE NOËL] …) s'affiche en pastille.
 // Dans "texte" : **gras**, *italique*, __souligné__, et \\n pour un retour à la ligne.
 // "masque": true cache la news sur le site. "epingle": true affiche un rappel en haut de la page,
 // "epingleJusquau": "AAAA-MM-JJ" retire l'épingle toute seule après cette date.`
@@ -416,14 +497,21 @@ function lireDonnees(src) {
 /*FINSER*/
 const RX_REVOQ = /(REVOQUEES\s*=\s*)(\[[^\]]*\])/;
 const lireRevoq = src => { const m = src && src.match(RX_REVOQ); return m ? new Function("return " + m[2])().map(String) : null; };
-const ecrireRevoq = (src, list) => src.replace(RX_REVOQ, (_, a) => a + q(list));
+const RX_PUB = /(const PUB\s*=\s*)(\{[^}]*\})/, RX_EMPR = /(Clé de vérification\s*:\s*)([0-9A-F-]+)/;
+const lirePub = src => { const m = src && src.match(RX_PUB); try { return m ? JSON.parse(m[2]) : null; } catch (e) { return null; } };
+let nouvellePub = null;   // nouvelle clé créée, installée dans verif.html à la prochaine publication
+function ecrireVerif(src) {
+  let s = revoq ? src.replace(RX_REVOQ, (_, a) => a + q(revoq)) : src;
+  if (nouvellePub) s = s.replace(RX_PUB, (_, a) => a + JSON.stringify(nouvellePub.pub)).replace(RX_EMPR, (_, a) => a + nouvellePub.empreinte);
+  return s;
+}
 
 /* ===================== État ===================== */
 const KEYS = {news: "NEWS", agenda: "EVENEMENTS", boutique: "LIENS"};
 let source = "", dirHandle = null, fh = {donnees: null, index: null, verif: null};
 let txt = {donnees: "", index: "", verif: ""};
 let data = {}, com = {}, revoq = null;
-let tab = "news", editing = null, dirtyData = false, dirtyVerif = false, nb = 0, formImage = "", formBlob = null;
+let tab = "news", editing = null, dirtyData = false, dirtyVerif = false, nb = 0, formImage = "", formBlob = null, formNouvelle = false, formGalerie = [];
 const pending = new Map(), blobCache = new Map();
 const dirty = () => dirtyData || dirtyVerif;
 let GH = {repo: "", branch: "main", token: ""};
@@ -467,7 +555,7 @@ const kv = (mode, ...a) => new Promise((ok, ko) => {
   r.onerror = () => ko(r.error);
   r.onsuccess = () => {
     const s = r.result.transaction("k", mode === "get" ? "readonly" : "readwrite").objectStore("k");
-    const q = mode === "get" ? s.get(...a) : s.put(...a);
+    const q = mode === "get" ? s.get(...a) : mode === "del" ? s.delete(...a) : s.put(...a);
     q.onsuccess = () => ok(q.result); q.onerror = () => ko(q.error);
   };
 });
@@ -477,11 +565,13 @@ const ANCIEN = "Le site lu est encore l’ancienne version (le contenu est dans 
 function init(t) {
   const lu = lireDonnees(t.donnees);
   txt = {donnees: t.donnees, index: t.index || "", verif: t.verif || ""};
-  data = lu.d; com = lu.com; revoq = lireRevoq(txt.verif);
-  pending.clear(); dirtyData = dirtyVerif = false; nb = 0;
+  brouillonActif = false;
+  data = lu.d; com = lu.com; revoq = lireRevoq(txt.verif); nouvellePub = null;
+  pending.clear(); dirtyData = dirtyVerif = false; nb = 0; histCache = null;
   $("open").hidden = true;
   status(source === "gh" ? "Site chargé depuis GitHub. Vos modifications seront publiées en un clic." : fh.donnees ? "Site chargé. Vos modifications seront écrites dans le dossier." : "Fichiers chargés. Les fichiers modifiés seront téléchargés à l’enregistrement.");
   render();
+  proposerBrouillon();
 }
 function status(msg, err) { $("status").textContent = msg; $("status").className = err ? "err" : ""; }
 async function lireDansDossier(h, nom) {
@@ -569,11 +659,12 @@ async function shrink(file, max = 1200) {
   ctx.drawImage(bmp, 0, 0, c.width, c.height);
   return new Promise(r => c.toBlob(r, "image/jpeg", .85));
 }
-const imagesUtilisees = () => new Set([...data.NEWS.map(n => n.image), data.REGLAGES.banniere, data.REGLAGES.fondEcran].filter(Boolean));
+const imagesUtilisees = () => new Set([...data.NEWS.flatMap(n => [n.image, ...(n.galerie || [])]), ...data.LIENS.map(l => l.image),
+  data.REGLAGES.banniere, data.REGLAGES.banniereMobile, data.REGLAGES.fondEcran].filter(Boolean));
 async function nomLibre(nom, dossier = "images_news") {
   const base = nom.replace(/\.[^.]+$/, "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
     .replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "image";
-  const pris = new Set([...imagesUtilisees(), ...pending.keys()]);
+  const pris = new Set([...imagesUtilisees(), ...pending.keys(), formImage, ...formGalerie.map(g => g.path)]);
   for (let k = 1; ; k++) {
     const p = dossier + "/" + base + (k > 1 ? "-" + k : "") + ".jpg";
     if (!pris.has(p) && !(await getBlob(p))) return p;
@@ -604,11 +695,12 @@ function row(o, i, t, len, nextI) {
     st = colStyle(nc, false);
     lead = o.image ? `<img class="th" data-p="${esc(o.image)}" alt="">` : `<div class="th"></div>`;
     if (o.masque) cls = "masque";
-    title = o.titre; sub = (o.masque ? "🙈 MASQUÉE sur le site, " : "") + fmt(o.date) + (nc === "rouge" ? ", important" : "") +
+    const nph = [o.image, ...(o.galerie || [])].filter(Boolean).length;
+    title = o.titre; sub = (o.masque ? "🙈 MASQUÉE sur le site, " : "") + fmt(o.date) + (nc === "rouge" ? ", important" : "") + (nph > 1 ? ", 📷 " + nph + " photos" : "") +
       (o.epingle ? (o.epingleJusquau && o.epingleJusquau < t ? ", épinglage terminé" : ", 📌 épinglée" + (o.epingleJusquau ? " jusqu’au " + fmt(o.epingleJusquau) : "")) : "");
   } else {
     cls = o.style === "alt" ? "rouge" : "";
-    lead = `<div class="ico">${esc(o.icone)}</div>`;
+    lead = o.image ? `<img class="th" data-p="${esc(o.image)}" alt="">` : `<div class="ico">${esc(o.icone)}</div>`;
     title = o.texte; sub = [o.description, o.action].filter(Boolean).join(", ");
   }
   const mv = tab === "boutique"
@@ -623,6 +715,7 @@ function majBarre() {
   $("pub-wrap").hidden = !(GH.token && source && source !== "gh");
   $("save").textContent = source === "gh" ? "Publier sur GitHub" : (fh.donnees ? "Enregistrer dans le site" : "Télécharger les fichiers") + (pub ? " et publier" : "");
   $("cl-scan").disabled = dirty() || source === "file";
+  sauverBrouillon();
 }
 function render() {
   $("app").hidden = !txt.donnees;
@@ -630,10 +723,11 @@ function render() {
   if (!txt.donnees) return;
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === tab));
   const liste = !!KEYS[tab];
-  $("pane-list").hidden = !liste; $("pane-cartes").hidden = tab !== "cartes"; $("pane-reg").hidden = tab !== "reglages"; $("pane-prev").hidden = tab !== "apercu";
+  $("pane-list").hidden = !liste; $("pane-cartes").hidden = tab !== "cartes"; $("pane-reg").hidden = tab !== "reglages"; $("pane-prev").hidden = tab !== "apercu"; $("pane-hist").hidden = tab !== "historique";
   if (tab === "apercu") return renderPreview();
   if (tab === "cartes") return renderCartes();
   if (tab === "reglages") return renderReg();
+  if (tab === "historique") return renderHist();
   $("add").textContent = {news: "Ajouter une news", agenda: "Ajouter un évènement", boutique: "Ajouter une carte"}[tab];
   const list = data[KEYS[tab]], t = today();
   const ids = list.map((_, i) => i);
@@ -664,7 +758,7 @@ async function renderPreview() {
   let src = txt.index.replace(/<script src="donnees\.js[^"]*"><\/script>/, () => "<script>\n" + fichierDonnees(data, com) + "\n<\/script>");
   src = src.replace(/<link rel="stylesheet" href="polices\/polices\.css">/, () => "<!--polices-->");
   src = src.replace("<!--polices-->", () => policesAperçu);
-  const paths = new Set([...src.matchAll(/"((?:images|images_news)\/[^"]+)"/g)].map(m => m[1]));
+  const paths = new Set([...src.matchAll(/"((?:images|images_news|images_boutique)\/[^"]+)"/g)].map(m => m[1]));
   for (const p of paths) {
     const b = await getBlob(p);
     if (b) src = src.split('"' + p + '"').join('"' + await dataUrl(b) + '"');
@@ -681,7 +775,7 @@ document.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
 });
 $("add").onclick = () => openForm(-1);
 $("pub").onchange = majBarre;
-$("undo").onclick = () => { if (confirm("Annuler toutes les modifications non enregistrées ?")) init(txt); };
+$("undo").onclick = async () => { if (!confirm("Annuler toutes les modifications non enregistrées ?")) return; await kv("del", "brouillon").catch(() => {}); init(txt); };
 $("liste").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
   const i = +b.dataset.i, a = b.dataset.a, list = data[KEYS[tab]];
@@ -693,7 +787,286 @@ $("liste").onclick = e => {
 };
 
 /* ===================== Cartes membres ===================== */
+/* --- Encodeur QR code (octets, correction M, versions 1 à 14) --- */
+const QR_M = {1:[26,10,1,16,0,0],2:[44,16,1,28,0,0],3:[70,26,1,44,0,0],4:[100,18,2,32,0,0],5:[134,24,2,43,0,0],6:[172,16,4,27,0,0],7:[196,18,4,31,0,0],8:[242,22,2,38,2,39],9:[292,22,3,36,2,37],10:[346,26,4,43,1,44],11:[404,30,1,50,4,51],12:[466,22,6,36,2,37],13:[532,22,8,37,1,38],14:[581,24,4,40,5,41]};
+const QR_AL = {1:[],2:[6,18],3:[6,22],4:[6,26],5:[6,30],6:[6,34],7:[6,22,38],8:[6,24,42],9:[6,26,46],10:[6,28,50],11:[6,30,54],12:[6,32,58],13:[6,34,62],14:[6,26,46,66]};
+const GF_EXP = new Uint8Array(512), GF_LOG = new Uint8Array(256);
+(() => { let x = 1; for (let i = 0; i < 255; i++) { GF_EXP[i] = x; GF_LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11D; } for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255]; })();
+const gmul = (a, b) => a && b ? GF_EXP[GF_LOG[a] + GF_LOG[b]] : 0;
+function rsEc(data, n) {
+  let g = [1];
+  for (let i = 0; i < n; i++) { const ng = new Array(g.length + 1).fill(0); for (let j = 0; j < g.length; j++) { ng[j] ^= g[j]; ng[j + 1] ^= gmul(g[j], GF_EXP[i]); } g = ng; }
+  const res = new Array(n).fill(0);
+  for (const b of data) { const f = b ^ res[0]; res.shift(); res.push(0); if (f) for (let i = 0; i < n; i++) res[i] ^= gmul(g[i + 1], f); }
+  return res;
+}
+const MASQUES = [(x,y)=>(x+y)%2===0, (x,y)=>y%2===0, (x,y)=>x%3===0, (x,y)=>(x+y)%3===0, (x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0, (x,y)=>x*y%2+x*y%3===0, (x,y)=>(x*y%2+x*y%3)%2===0, (x,y)=>((x+y)%2+x*y%3)%2===0];
+function penalite(m) {
+  const n = m.length; let p = 0;
+  for (let y = 0; y < n; y++) for (const get of [a => m[y][a], a => m[a][y]]) {
+    let run = 1;
+    for (let a = 1; a < n; a++) { if (get(a) === get(a - 1)) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1; }
+    for (let a = 0; a + 7 <= n; a++) {
+      if ([1,0,1,1,1,0,1].every((v, k) => get(a + k) === !!v)) {
+        if (a >= 4 && [1,2,3,4].every(k => !get(a - k))) p += 40;
+        if (a + 11 <= n && [7,8,9,10].every(k => !get(a + k))) p += 40;
+      }
+    }
+  }
+  for (let y = 0; y < n - 1; y++) for (let x = 0; x < n - 1; x++) if (m[y][x] === m[y][x+1] && m[y][x] === m[y+1][x] && m[y][x] === m[y+1][x+1]) p += 3;
+  let noirs = 0; m.forEach(r => r.forEach(v => { if (v) noirs++; }));
+  return p + Math.max(0, Math.ceil(Math.abs(noirs * 20 - n * n * 10) / (n * n)) - 1) * 10;
+}
+function qrMatrice(texte) {
+  const octets = new TextEncoder().encode(texte);
+  const capacite = v => QR_M[v][2] * QR_M[v][3] + QR_M[v][4] * QR_M[v][5];
+  let ver = 1;
+  for (; ver <= 14; ver++) if (4 + (ver < 10 ? 8 : 16) + 8 * octets.length <= capacite(ver) * 8) break;
+  if (ver > 14) throw new Error("Données trop longues pour le QR code.");
+  const [, ecn, b1, d1, b2, d2] = QR_M[ver], cap = capacite(ver);
+  const bits = [], put = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); };
+  put(4, 4); put(octets.length, ver < 10 ? 8 : 16); octets.forEach(b => put(b, 8));
+  put(0, Math.min(4, cap * 8 - bits.length)); while (bits.length % 8) bits.push(0);
+  for (let p = 0xEC; bits.length < cap * 8; p ^= 0xFD) put(p, 8);
+  const data = []; for (let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i + 8).join(""), 2));
+  const blocs = []; let pos = 0;
+  for (let k = 0; k < b1 + b2; k++) { const n = k < b1 ? d1 : d2; blocs.push(data.slice(pos, pos + n)); pos += n; }
+  const ecs = blocs.map(b => rsEc(b, ecn)), tous = [];
+  for (let i = 0; i < Math.max(d1, d2); i++) blocs.forEach(b => { if (i < b.length) tous.push(b[i]); });
+  for (let i = 0; i < ecn; i++) ecs.forEach(e => tous.push(e[i]));
+
+  const n = ver * 4 + 17, m = Array.from({length: n}, () => Array(n).fill(false)), fn = Array.from({length: n}, () => Array(n).fill(false));
+  const set = (x, y, v) => { m[y][x] = v; fn[y][x] = true; };
+  for (let i = 0; i < n; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  const finder = (cx, cy) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const x = cx + dx, y = cy + dy, d = Math.max(Math.abs(dx), Math.abs(dy)); if (x >= 0 && x < n && y >= 0 && y < n) set(x, y, d !== 2 && d !== 4); } };
+  finder(3, 3); finder(n - 4, 3); finder(3, n - 4);
+  const al = QR_AL[ver];
+  al.forEach((cy, i) => al.forEach((cx, j) => {
+    if ((i === 0 && j === 0) || (i === 0 && j === al.length - 1) || (i === al.length - 1 && j === 0)) return;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+  }));
+  if (ver >= 7) {
+    let rem = ver; for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25);
+    const vb = (ver << 12) | rem;
+    for (let i = 0; i < 18; i++) { const b = ((vb >>> i) & 1) !== 0, a = n - 11 + i % 3, c = Math.floor(i / 3); set(a, c, b); set(c, a, b); }
+  }
+  const format = (mat, masque, marque) => {
+    const d = masque; let rem = d; for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+    const f = ((d << 10) | rem) ^ 0x5412, g = i => ((f >>> i) & 1) !== 0;
+    const s = (x, y, v) => { mat[y][x] = v; if (marque) fn[y][x] = true; };
+    for (let i = 0; i <= 5; i++) s(8, i, g(i)); s(8, 7, g(6)); s(8, 8, g(7)); s(7, 8, g(8)); for (let i = 9; i < 15; i++) s(14 - i, 8, g(i));
+    for (let i = 0; i < 8; i++) s(n - 1 - i, 8, g(i)); for (let i = 8; i < 15; i++) s(8, n - 15 + i, g(i)); s(8, n - 8, true);
+  };
+  format(m, 0, true);
+  let k = 0;
+  for (let droite = n - 1; droite >= 1; droite -= 2) {
+    if (droite === 6) droite = 5;
+    for (let v = 0; v < n; v++) for (let j = 0; j < 2; j++) {
+      const x = droite - j, y = ((droite + 1) & 2) === 0 ? n - 1 - v : v;
+      if (!fn[y][x] && k < tous.length * 8) { m[y][x] = ((tous[k >>> 3] >>> (7 - (k & 7))) & 1) !== 0; k++; }
+    }
+  }
+  let meilleure = null, pm = Infinity;
+  for (let mk = 0; mk < 8; mk++) {
+    const c = m.map(r => r.slice());
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!fn[y][x] && MASQUES[mk](x, y)) c[y][x] = !c[y][x];
+    format(c, mk, false);
+    const p = penalite(c); if (p < pm) { pm = p; meilleure = c; }
+  }
+  return meilleure;
+}
+/* --- Clé de signature (jamais enregistrée par cette page) --- */
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const ALGO = {name: "ECDSA", namedCurve: "P-256"};
+let cleSig = null;
+async function activerCle(jwk) {
+  if (!jwk || !jwk.d) throw new Error("pas une clé privée");
+  const priv = await crypto.subtle.importKey("jwk", jwk, ALGO, false, ["sign"]);
+  const pub = {kty: "EC", crv: "P-256", x: jwk.x, y: jwk.y};
+  const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(jwk.x + jwk.y)));
+  const empreinte = [...h.slice(0, 6)].map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase().match(/.{4}/g).join("-");
+  cleSig = {priv, pub, empreinte};
+  majEtatCle();
+}
+const pubAttendue = () => nouvellePub ? nouvellePub.pub : lirePub(txt.verif);
+const cleConforme = () => { const p = pubAttendue(); return !p || (cleSig && p.x === cleSig.pub.x && p.y === cleSig.pub.y); };
+function majEtatCle() {
+  const e = $("etat-cle");
+  if (!cleSig) { e.textContent = "Aucune clé chargée."; e.className = "aide"; return; }
+  if (!cleConforme()) { e.textContent = "⚠️ Clé chargée (empreinte " + cleSig.empreinte + "), mais elle ne correspond pas à la page de vérification : les cartes seraient refusées au scan. Chargez la bonne clé."; e.className = "aide err"; return; }
+  e.textContent = "✅ Clé active. Empreinte : " + cleSig.empreinte + (pubAttendue() ? (nouvellePub ? " (nouvelle clé, installée à la prochaine publication)." : " (identique à la page de vérification).") : ".");
+  e.className = "aide ok";
+}
+$("in-cle").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try { await activerCle(JSON.parse(await f.text())); }
+  catch (err) { cleSig = null; $("etat-cle").textContent = "⚠️ Fichier de clé non reconnu."; $("etat-cle").className = "aide err"; }
+};
+$("btn-cles").onclick = async () => {
+  if (!crypto.subtle) return alert("Ouvrez cette page en https:// dans Chrome, Edge ou Firefox.");
+  if (!revoq) { status("verif.html est introuvable : impossible d’y installer une nouvelle clé.", true); return; }
+  if (!confirm("Créer une NOUVELLE clé ?\nÀ la prochaine publication, toutes les cartes déjà émises deviendront « non reconnues ».")) return;
+  const kp = await crypto.subtle.generateKey(ALGO, true, ["sign", "verify"]);
+  const jwk = await crypto.subtle.exportKey("jwk", kp.privateKey);
+  download("cle-privee-amicale.json", new Blob([JSON.stringify(jwk)], {type: "application/json"}));
+  await activerCle(jwk);
+  nouvellePub = {pub: cleSig.pub, empreinte: cleSig.empreinte}; dirtyVerif = true; nb++;
+  majEtatCle(); majBarre();
+  status("Nouvelle clé créée : cle-privee-amicale.json a été téléchargé, gardez-le en lieu sûr. Publiez pour l’installer sur la page de vérification.");
+};
+
+/* --- Réglages des cartes (mémorisés dans ce navigateur) --- */
+const finSaison = () => { const d = new Date(); return (d.getMonth() >= 8 ? d.getFullYear() + 1 : d.getFullYear()) + "-08-31"; };
+let RC = {fin: finSaison(), debut: "1", base: "https://amicalest93.fr/verif.html"};
+try { Object.assign(RC, JSON.parse(localStorage.getItem("amicale-cartes") || "{}")); } catch (e) {}
+const memoRC = () => { try { localStorage.setItem("amicale-cartes", JSON.stringify(RC)); } catch (e) {} };
+$("k-fin").value = RC.fin; $("k-debut").value = RC.debut; $("k-base").value = RC.base;
+for (const [id, k] of [["k-fin", "fin"], ["k-debut", "debut"], ["k-base", "base"]]) $(id).onchange = () => { RC[k] = $(id).value.trim(); memoRC(); };
+
+/* --- Visuel de la carte : détection des zones blanches --- */
+let visuel = null;
+const frDate = iso => iso.split("-").reverse().join("/");
+function detecterZones(img) {
+  const W = img.naturalWidth, H = img.naturalHeight, k = 4, w = Math.floor(W / k), h = Math.floor(H / k);
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const g = c.getContext("2d", {willReadFrequently: true}); g.drawImage(img, 0, 0, w, h);
+  const d = g.getImageData(0, 0, w, h).data, blanc = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) blanc[i] = d[4*i] > 228 && d[4*i+1] > 228 && d[4*i+2] > 228 ? 1 : 0;
+  const lab = new Int32Array(w * h), comps = [];
+  for (let s = 0; s < w * h; s++) {
+    if (!blanc[s] || lab[s]) continue;
+    const id = comps.length + 1, pile = [s]; lab[s] = id;
+    let x0 = w, x1 = 0, y0 = h, y1 = 0, aire = 0;
+    while (pile.length) {
+      const p = pile.pop(), x = p % w, y = (p - x) / w; aire++;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      if (x > 0 && blanc[p-1] && !lab[p-1]) { lab[p-1] = id; pile.push(p-1); }
+      if (x < w-1 && blanc[p+1] && !lab[p+1]) { lab[p+1] = id; pile.push(p+1); }
+      if (y > 0 && blanc[p-w] && !lab[p-w]) { lab[p-w] = id; pile.push(p-w); }
+      if (y < h-1 && blanc[p+w] && !lab[p+w]) { lab[p+w] = id; pile.push(p+w); }
+    }
+    comps.push({id, x0, x1, y0, y1, aire});
+  }
+  const larg = z => z.x1 - z.x0 + 1, haut = z => z.y1 - z.y0 + 1;
+  const gros = comps.filter(z => z.aire * k * k > 0.012 * W * H && !(larg(z) > 0.85 * w && haut(z) > 0.85 * h));
+  const champs = gros.filter(z => larg(z) / haut(z) > 4).sort((a, b) => a.y0 - b.y0);
+  const visas = gros.filter(z => larg(z) / haut(z) <= 4).sort((a, b) => b.aire - a.aire);
+  if (champs.length !== 3 || !visas.length) throw new Error("Je ne reconnais pas la disposition : il faut trois champs blancs allongés (nom, prénom, date de naissance, de haut en bas) et une case blanche plus carrée pour le visa, bien séparés du bord de la carte.");
+  const zonesChamps = champs.map(z => {
+    const yc = Math.round((z.y0 + z.y1) / 2); let meilleur = [0, 0, 0], debut = -1;
+    for (let x = z.x0; x <= z.x1 + 1; x++) {
+      const ok = x <= z.x1 && lab[yc * w + x] === z.id;
+      if (ok && debut < 0) debut = x;
+      if (!ok && debut >= 0) { if (x - debut > meilleur[0]) meilleur = [x - debut, debut, x - 1]; debut = -1; }
+    }
+    return {x0: meilleur[1] * k, x1: (meilleur[2] + 1) * k, yc: (yc + 0.5) * k, h: haut(z) * k};
+  });
+  const v = visas[0];
+  return {W, H, champs: zonesChamps, visa: {x: v.x0 * k, y: v.y0 * k, w: larg(v) * k, h: haut(v) * k}};
+}
+function majEtatVisuel(msg) {
+  const cv = $("cv-zones"), e = $("etat-visuel");
+  $("btn-visuel-oubli").hidden = !visuel;
+  if (!visuel) { cv.hidden = true; e.textContent = msg || "Aucun visuel : choisissez le fichier du visuel vierge. Il est mémorisé dans ce navigateur, jamais publié."; e.className = msg ? "aide err" : "aide"; return; }
+  const z = visuel.zones, s = 840 / z.W; cv.hidden = false; cv.width = 840; cv.height = Math.round(z.H * s);
+  const g = cv.getContext("2d"); g.drawImage(visuel.img, 0, 0, cv.width, cv.height); g.lineWidth = 3; g.strokeStyle = "#00e5ff";
+  z.champs.forEach(f => g.strokeRect(f.x0 * s, (f.yc - f.h / 2) * s, (f.x1 - f.x0) * s, f.h * s));
+  g.strokeStyle = "#ffd400"; g.strokeRect(z.visa.x * s, z.visa.y * s, z.visa.w * s, z.visa.h * s);
+  e.textContent = (msg ? msg + " " : "") + "✅ Zones reconnues : 3 champs (cadres bleu clair) et la case Visa (cadre jaune). " + z.W + " × " + z.H + " px.";
+  e.className = "aide ok";
+}
+(async () => {
+  try { const m = localStorage.getItem("amicale-visuel"); if (m) { const im = new Image(); im.src = m; await im.decode(); visuel = {img: im, zones: detecterZones(im)}; } } catch (e) { visuel = null; }
+  majEtatVisuel();
+})();
+$("in-visuel").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const url = await dataUrl(f), im = new Image(); im.src = url; await im.decode();
+    visuel = {img: im, zones: detecterZones(im)};
+    let memo = true; try { localStorage.setItem("amicale-visuel", url); } catch (err) { memo = false; }
+    majEtatVisuel(memo ? "Visuel mémorisé dans ce navigateur." : "Visuel chargé (trop lourd pour être mémorisé : à recharger la prochaine fois).");
+  } catch (err) { majEtatVisuel("⚠️ " + (err.message || "Image illisible.")); }
+};
+$("btn-visuel-oubli").onclick = () => { try { localStorage.removeItem("amicale-visuel"); } catch (e) {} visuel = null; majEtatVisuel(); };
+
+/* --- Dessin d'une carte --- */
+async function dessiner(c) {
+  await Promise.all(["700 50px Inter", "500 20px Inter"].map(f => document.fonts.load(f).catch(() => {})));
+  const {img, zones: z} = visuel, W = z.W, H = z.H;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const g = cv.getContext("2d"); g.drawImage(img, 0, 0, W, H);
+  g.textBaseline = "middle"; g.fillStyle = "#0b1d4d";
+  const hmin = Math.min(...z.champs.map(f => f.h)), fh = Math.min(64, Math.round(hmin * 0.52)), pad = Math.round(hmin * 0.27);
+  const champ = (t, f) => { let tt = fh; do { g.font = "700 " + tt + "px Inter, Arial, sans-serif"; tt -= 2; } while (g.measureText(t).width > f.x1 - f.x0 - 2 * pad && tt > fh * 0.5); g.fillText(t, f.x0 + pad, f.yc); };
+  champ(c.nom, z.champs[0]); champ(c.prenom, z.champs[1]); champ(c.naiss, z.champs[2]);
+  const url = c.base + "#" + b64u(new TextEncoder().encode(c.payload)) + "." + b64u(await crypto.subtle.sign({name: "ECDSA", hash: "SHA-256"}, cleSig.priv, new TextEncoder().encode(c.payload)));
+  const v = z.visa, sf = Math.min(v.h / 337, v.w / 501);
+  const m = qrMatrice(url), n = m.length, px = Math.floor(Math.min(v.h - 48 * sf, v.w - 215 * sf) / n);
+  if (px < 3) throw new Error("La case Visa du visuel est trop petite pour le QR code.");
+  const S = n * px, x0 = v.x + Math.round(20 * sf), y0 = v.y + Math.round((v.h - S) / 2);
+  g.fillStyle = "#fff"; g.fillRect(v.x, v.y, v.w, v.h);
+  g.fillStyle = "#0a1228"; m.forEach((r, y) => r.forEach((val, x) => { if (val) g.fillRect(x0 + x * px, y0 + y * px, px, px); }));
+  const xt = x0 + S + Math.round(22 * sf), maxw = v.x + v.w - xt - Math.round(8 * sf); g.textBaseline = "alphabetic";
+  const ligne = (t, frac, taille, poids, col) => { let tt = taille * sf; do { g.font = poids + " " + tt + "px Inter, Arial, sans-serif"; tt -= 1; } while (g.measureText(t).width > maxw && tt > 10); g.fillStyle = col; g.fillText(t, xt, v.y + Math.round(frac * v.h)); };
+  ligne("N° " + c.num, 0.249, 38, 700, "#0b1d4d"); ligne("Valable jusqu’au", 0.463, 21, 500, "#4b5a80"); ligne(frDate(c.fin), 0.570, 31, 700, "#0b1d4d");
+  ligne("Scannez pour", 0.849, 19, 500, "#4b5a80"); ligne("vérifier la carte", 0.920, 19, 500, "#4b5a80");
+  return {png: cv.toDataURL("image/png"), url, version: (n - 17) / 4};
+}
+
+/* --- Création des cartes --- */
+let cartesFaites = [];
+const etatCreation = (msg, cls) => { $("etat-creation").textContent = msg; $("etat-creation").className = "aide" + (cls ? " " + cls : ""); };
+const nomCarte = c => "carte_" + c.num + "_" + c.nom.replace(/[^A-Z0-9]+/g, "-") + ".png";
+const blobPng = c => { const b = atob(c.png.split(",")[1]); return new Blob([Uint8Array.from(b, ch => ch.charCodeAt(0))], {type: "image/png"}); };
+function testerCarte(c) {
+  const fr = document.createElement("iframe");
+  fr.name = "verif:" + c.url.slice(c.url.indexOf("#") + 1);
+  fr.srcdoc = ecrireVerif(txt.verif);
+  fr.style.cssText = "width:min(460px,86vw);height:440px;border:0;border-radius:12px";
+  $("zone-test").replaceChildren(fr); $("dlg-test").showModal();
+}
+$("dlg-test-x").onclick = () => $("dlg-test").close();
+$("btn-creer").onclick = async () => {
+  if (!cleSig) return etatCreation("Chargez d’abord votre clé privée (étape 1).", "err");
+  if (!cleConforme()) return etatCreation("Cette clé ne correspond pas à la page de vérification : les cartes seraient refusées au scan.", "err");
+  if (!visuel) return etatCreation("Choisissez d’abord le visuel de la carte (étape 2).", "err");
+  const fin = $("k-fin").value, base = $("k-base").value.trim(); let num = parseInt($("k-debut").value, 10) || 1;
+  if (!fin || !base) return etatCreation("Renseignez la date de fin de validité et l’adresse de vérification.", "err");
+  const lignes = $("k-liste").value.split("\n").map(l => l.trim()).filter(Boolean);
+  if (!lignes.length) return etatCreation("Ajoutez au moins un membre (NOM;Prénom;JJ/MM/AAAA).", "err");
+  const explicites = new Set(lignes.map(l => (l.split(/[;\t]/)[3] || "").trim()).filter(Boolean).map(s => s.padStart(4, "0")));
+  cartesFaites = []; $("k-cartes").innerHTML = ""; let auto = false;
+  try {
+    for (const l of lignes) {
+      const [nom, prenom, naiss, numLigne, finLigne] = l.split(/[;\t]/).map(s => s.trim().replace(/\|/g, " "));
+      if (!nom || !prenom) throw new Error("Ligne incomplète : « " + l + " »");
+      let numero;
+      if (numLigne) { if (!/^\d{1,6}$/.test(numLigne)) throw new Error("Numéro d’adhérent invalide : « " + numLigne + " »"); numero = numLigne.padStart(4, "0"); }
+      else { while (explicites.has(String(num).padStart(4, "0"))) num++; numero = String(num++).padStart(4, "0"); auto = true; }
+      let finCarte = fin;
+      if (finLigne) { const m = finLigne.match(/^(\d{2})\/(\d{2})\/(\d{4})$/); finCarte = m ? m[3] + "-" + m[2] + "-" + m[1] : finLigne; if (!/^\d{4}-\d{2}-\d{2}$/.test(finCarte)) throw new Error("Date de fin invalide : « " + finLigne + " » (format JJ/MM/AAAA)"); }
+      const c = {num: numero, nom: nom.toUpperCase(), prenom, naiss: naiss || "", fin: finCarte, base};
+      c.payload = [c.num, c.nom, c.prenom, c.fin].join("|");
+      Object.assign(c, await dessiner(c)); cartesFaites.push(c);
+      const f = document.createElement("figure");
+      f.innerHTML = '<img alt=""><figcaption><b></b><button type="button">Télécharger</button>' + (txt.verif ? '<button type="button">Tester la vérification</button>' : "") + '</figcaption>';
+      f.querySelector("img").src = c.png; f.querySelector("img").alt = "Carte " + c.num; f.querySelector("b").textContent = c.num + " · " + c.nom + " " + c.prenom;
+      const [bt, bv] = f.querySelectorAll("button");
+      bt.onclick = () => download(nomCarte(c), blobPng(c)); if (bv) bv.onclick = () => testerCarte(c);
+      $("k-cartes").append(f);
+    }
+    if (auto) { RC.debut = String(num); $("k-debut").value = RC.debut; memoRC(); }
+    etatCreation("✅ " + cartesFaites.length + " carte(s) créée(s)." + (auto ? " Prochain numéro : " + RC.debut + "." : "") + " Pensez à télécharger le registre (CSV).", "ok");
+    $("btn-tout").hidden = $("btn-csv").hidden = false;
+  } catch (e) { etatCreation("⚠️ " + e.message, "err"); }
+};
+$("btn-tout").onclick = () => cartesFaites.forEach((c, i) => setTimeout(() => download(nomCarte(c), blobPng(c)), i * 400));
+$("btn-csv").onclick = () => download("registre-cartes.csv", new Blob(["﻿numero;nom;prenom;naissance;valable_jusqu_au\n" + cartesFaites.map(c => [c.num, c.nom, c.prenom, c.naiss, c.fin].join(";")).join("\n")], {type: "text/csv"}));
+
+/* --- Révocations --- */
 function renderCartes() {
+  majEtatCle();
   $("rv-ok").hidden = !revoq; $("rv-absent").hidden = !!revoq;
   if (!revoq) return;
   $("rv-liste").innerHTML = revoq.length ? [...revoq].sort((a, b) => a.localeCompare(b, "fr", {numeric: true})).map(n =>
@@ -702,7 +1075,8 @@ function renderCartes() {
 }
 $("rv-form").onsubmit = e => {
   e.preventDefault();
-  const n = $("rv-num").value.trim(); if (!n) return;
+  let n = $("rv-num").value.trim(); if (!n) return;
+  if (/^\d{1,6}$/.test(n)) n = n.padStart(4, "0");   // même format que sur les cartes : 7 → 0007
   if (revoq.includes(n)) { status("La carte n° " + n + " est déjà révoquée.", true); return; }
   if (!confirm("Révoquer la carte n° " + n + " ? Elle s’affichera « Carte révoquée » au scan.")) return;
   revoq.push(n); $("rv-num").value = ""; dirtyVerif = true; nb++; render(); compte();
@@ -717,9 +1091,9 @@ $("rv-liste").onclick = e => {
 const getReg = k => k.split(".").reduce((o, p) => o?.[p], data.REGLAGES);
 const setReg = (k, v) => { const p = k.split("."); (p.length > 1 ? data.REGLAGES[p[0]] : data.REGLAGES)[p[p.length - 1]] = v; };
 async function miniatures() {
-  for (const k of ["banniere", "fondEcran"]) {
+  for (const k of ["banniere", "banniereMobile", "fondEcran"]) {
     const im = $("m-" + k), p = data.REGLAGES[k];
-    const b = p && /^(images|images_news)\//.test(p) ? await getBlob(p) : null;
+    const b = p && /^(images|images_news|images_boutique)\//.test(p) ? await getBlob(p) : null;
     im.hidden = !b && !/^https?:/.test(p || "");
     if (b) im.src = URL.createObjectURL(b); else if (/^https?:/.test(p || "")) im.src = p;
   }
@@ -736,7 +1110,7 @@ $("pane-reg").addEventListener("input", e => {
 });
 $("pane-reg").addEventListener("change", e => {
   const el = e.target;
-  if (el.dataset.k) { if (el.type === "number") el.value = getReg(el.dataset.k); nb++; compte(); if (["banniere", "fondEcran"].includes(el.dataset.k)) miniatures(); }
+  if (el.dataset.k) { if (el.type === "number") el.value = getReg(el.dataset.k); nb++; compte(); if (["banniere", "banniereMobile", "fondEcran"].includes(el.dataset.k)) miniatures(); }
   else if (el.dataset.img) choisirImageReg(el);
 });
 async function choisirImageReg(el) {
@@ -747,16 +1121,20 @@ async function choisirImageReg(el) {
   } catch (err) { status("⚠️ Image illisible : " + err.message, true); }
 }
 $("r-fond-del").onclick = () => { if (data.REGLAGES.fondEcran) { setReg("fondEcran", ""); renderReg(); touch(); } };
+$("r-banm-del").onclick = () => { if (data.REGLAGES.banniereMobile) { setReg("banniereMobile", ""); renderReg(); touch(); } };
 
 /* Nettoyage des images */
+const DOSSIERS_IMAGES = ["images_news", "images_boutique"];
 async function listerImages() {
-  const img = p => /\.(jpe?g|png|gif|webp|svg)$/i.test(p);
-  if (source === "gh") {
-    try { const r = await gh("/contents/images_news?ref=" + encodeURIComponent(GH.branch)); return (await r.json()).filter(f => f.type === "file" && img(f.name)).map(f => f.path); }
-    catch (e) { if (e.status === 404) return []; throw e; }
+  const img = p => /\.(jpe?g|png|gif|webp|svg)$/i.test(p), out = [];
+  for (const dos of DOSSIERS_IMAGES) {
+    if (source === "gh") {
+      try { const r = await gh("/contents/" + dos + "?ref=" + encodeURIComponent(GH.branch)); out.push(...(await r.json()).filter(f => f.type === "file" && img(f.name)).map(f => f.path)); }
+      catch (e) { if (e.status !== 404) throw e; }
+    } else {
+      try { const d = await dirHandle.getDirectoryHandle(dos); for await (const [nom, h] of d.entries()) if (h.kind === "file" && img(nom)) out.push(dos + "/" + nom); } catch (e) {}
+    }
   }
-  const out = [];
-  try { const d = await dirHandle.getDirectoryHandle("images_news"); for await (const [nom, h] of d.entries()) if (h.kind === "file" && img(nom)) out.push("images_news/" + nom); } catch (e) {}
   return out;
 }
 $("cl-scan").onclick = async () => {
@@ -765,7 +1143,7 @@ $("cl-scan").onclick = async () => {
     const used = imagesUtilisees();
     const inutiles = (await listerImages()).filter(p => !used.has(p) && !txt.index.includes(p));
     if (!inutiles.length) { $("cl-msg").textContent = "✅ Aucune image inutilisée."; return; }
-    $("cl-msg").textContent = inutiles.length + " image" + (inutiles.length > 1 ? "s" : "") + " ne servent à aucune news. Cochez celles à supprimer.";
+    $("cl-msg").textContent = inutiles.length + " image" + (inutiles.length > 1 ? "s" : "") + " ne servent plus nulle part. Cochez celles à supprimer.";
     $("cl-grid").innerHTML = inutiles.map(p => `<label><input type="checkbox" value="${esc(p)}" checked> <img data-p="${esc(p)}" alt="">${esc(p.split("/").pop())}</label>`).join("");
     $("cl-del").hidden = false;
     document.querySelectorAll("#cl-grid img").forEach(async im => { const b = await getBlob(im.dataset.p); if (b) im.src = URL.createObjectURL(b); });
@@ -779,8 +1157,7 @@ $("cl-del").onclick = async () => {
   try {
     $("cl-msg").textContent = "Suppression…";
     if (dirHandle) {
-      const d = await dirHandle.getDirectoryHandle("images_news");
-      for (const p of sel) await d.removeEntry(p.split("/").pop()).catch(() => {});
+      for (const p of sel) { const [dos, nom] = p.split("/"); await dirHandle.getDirectoryHandle(dos).then(d => d.removeEntry(nom)).catch(() => {}); }
     }
     if (surGH) await ghCommit(sel.map(p => ({path: p, del: true})), "Nettoyage : " + sel.length + " image" + (sel.length > 1 ? "s" : "") + " inutilisée" + (sel.length > 1 ? "s" : ""));
     sel.forEach(p => blobCache.delete(p));
@@ -826,8 +1203,29 @@ function showImage() {
   $("img-name").textContent = formImage ? "Image : " + formImage : "";
   $("img-del").hidden = !formImage;
 }
+function renderGalerie() {
+  $("galerie-liste").innerHTML = formGalerie.map((g, k) => `<figure><img data-k="${k}" alt=""><button type="button" data-k="${k}" title="Retirer cette photo" aria-label="Retirer cette photo">✕</button></figure>`).join("");
+  formGalerie.forEach(async (g, k) => {
+    if (!g.blob) g.blob = await getBlob(g.path);
+    const im = document.querySelector(`#galerie-liste img[data-k="${k}"]`); if (im && g.blob) im.src = URL.createObjectURL(g.blob);
+  });
+}
+$("galerie-liste").onclick = e => { const b = e.target.closest("button[data-k]"); if (b) { formGalerie.splice(+b.dataset.k, 1); renderGalerie(); } };
+$("f-gal").onchange = async e => {
+  const fichiers = [...e.target.files]; e.target.value = "";
+  try {
+    for (const f of fichiers) { const blob = await shrink(f); formGalerie.push({path: await nomLibre(f.name), blob, nouvelle: true}); renderGalerie(); }
+  } catch (err) { status("⚠️ Image illisible : " + err.message, true); }
+};
+function astuceTitre() {
+  const t = $("f-titre").value.replace(/^\s*\[[^\]]*\]\s*/, ""), lettres = t.match(/\p{L}/gu) || [];
+  $("astuce-titre").hidden = !(editing && editing.tab === "news" && lettres.length >= 10 && lettres.filter(c => c !== c.toLowerCase()).length / lettres.length > .6);
+}
+$("f-titre").addEventListener("input", astuceTitre);
 async function openForm(i, base) {
   const shop = tab === "boutique", ev = tab === "agenda";
+  (shop ? $("slot-img-shop") : $("slot-img-news")).append($("g-img"));
+  $("f-img-lbl").innerHTML = shop ? "Photo de la carte <small>(facultatif : remplace l’icône)</small>" : "Image principale <small>(facultatif)</small>";
   const o = base || (i >= 0 ? data[KEYS[tab]][i] : {});
   editing = {tab, i, ancien: o};
   $("dlg-title").textContent = (i >= 0 ? "Modifier " : "Ajouter ") + {news: "une news", agenda: "un évènement", boutique: "une carte"}[tab];
@@ -843,8 +1241,9 @@ async function openForm(i, base) {
   setc("cn", o.couleur || (o.rouge ? "rouge" : "")); setc("ce", o.couleur || "auto");
   $("f-masque").checked = !!o.masque; $("f-pin").checked = !!o.epingle; $("f-pin-fin").value = o.epingleJusquau || ""; $("g-pin").hidden = !o.epingle;
   $("f-img").value = "";
-  formImage = o.image || ""; formBlob = null;
-  $("dlg").showModal();
+  formImage = o.image || ""; formBlob = null; formNouvelle = false;
+  formGalerie = tab === "news" ? (o.galerie || []).map(p => ({path: p, blob: null})) : []; renderGalerie();
+  $("dlg").showModal(); astuceTitre();
   showImage();
   if (shop) {
     $("f-s-ico").value = o.icone || ""; $("f-s-texte").value = o.texte || ""; $("f-s-desc").value = o.description || "";
@@ -858,8 +1257,9 @@ $("img-del").onclick = () => { formImage = ""; formBlob = null; showImage(); };
 $("f-img").onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   try {
-    formBlob = await shrink(f);
-    formImage = await nomLibre(f.name);
+    const shop = editing.tab === "boutique";
+    formBlob = await shrink(f, shop ? 900 : 1200);
+    formImage = await nomLibre(f.name, shop ? "images_boutique" : "images_news"); formNouvelle = true;
     showImage();
   } catch (err) { status("⚠️ Image illisible : " + err.message, true); }
 };
@@ -870,6 +1270,7 @@ $("form").onsubmit = e => {
   if (t === "boutique") {
     o = {icone: $("f-s-ico").value.trim(), texte: $("f-s-texte").value.trim(), description: $("f-s-desc").value.trim(),
          action: $("f-s-action").value.trim(), url: $("f-s-url").value.trim(), style: $("f-s-style").value};
+    if (formImage) { o.image = formImage; if (formNouvelle && formBlob) pending.set(formImage, formBlob); }
   } else {
     o = {date: $("f-date").value, titre: $("f-titre").value.trim()};
     if (t === "agenda") { o.details = $("f-details").value.trim(); if (getc("ce") !== "auto") o.couleur = getc("ce"); }
@@ -878,7 +1279,8 @@ $("form").onsubmit = e => {
       if (getc("cn")) o.couleur = getc("cn");
       if ($("f-masque").checked) o.masque = true;
       if ($("f-pin").checked) { o.epingle = true; if ($("f-pin-fin").value) o.epingleJusquau = $("f-pin-fin").value; }
-      if (formImage) { o.image = formImage; if (formBlob && !formBlob.name) pending.set(formImage, formBlob); }
+      if (formImage) { o.image = formImage; if (formNouvelle && formBlob) pending.set(formImage, formBlob); }
+      if (formGalerie.length) { o.galerie = formGalerie.map(g => g.path); formGalerie.forEach(g => { if (g.nouvelle) pending.set(g.path, g.blob); }); }
       const l = $("f-lien").value.trim();
       if (l) { o.lien = l; o.texteLien = $("f-tl").value.trim(); }
     }
@@ -892,6 +1294,66 @@ $("form").onsubmit = e => {
   const max = data.REGLAGES.epinglesMax || 3;
   if (t === "news" && data.NEWS.filter(x => x.epingle && !x.masque && (!x.epingleJusquau || x.epingleJusquau >= today())).length > max)
     status(`⚠️ Plus de ${max} news épinglées : seuls les ${max} rappels les plus récents seront affichés en haut.`, true);
+};
+
+/* ===================== Brouillon automatique ===================== */
+// Les modifications non publiées sont gardées dans ce navigateur (images comprises) et proposées à la réouverture.
+let brouillonActif = false, brouillonMinuterie = null;
+const origine = () => source === "gh" ? "GitHub (" + GH.repo + ")" : source === "dir" ? "le dossier « " + (dirHandle && dirHandle.name) + " »" : "des fichiers choisis";
+function sauverBrouillon() {
+  if (!brouillonActif) return;
+  clearTimeout(brouillonMinuterie);
+  brouillonMinuterie = setTimeout(() => {
+    if (!dirty()) { kv("del", "brouillon").catch(() => {}); return; }
+    kv("put", {quand: Date.now(), origine: origine(), base: txt.donnees, data, com, revoq, nouvellePub, nb, dirtyData, dirtyVerif, images: [...pending]}, "brouillon").catch(() => {});
+  }, 500);
+}
+async function proposerBrouillon() {
+  let b = null; try { b = await kv("get", "brouillon"); } catch (e) {}
+  if (b && b.data) {
+    const quand = new Date(b.quand).toLocaleString("fr-FR", {dateStyle: "short", timeStyle: "short"});
+    const change = b.base !== txt.donnees;
+    if (confirm("Un brouillon non publié du " + quand + " a été retrouvé (" + b.nb + " modification" + (b.nb > 1 ? "s" : "") + ", ouvert depuis " + b.origine + ").\n" +
+        (change ? "⚠️ Le site a été modifié depuis (par exemple depuis un autre ordinateur) : reprendre le brouillon remplacera ces changements à la publication.\n" : "") +
+        "\nOK = reprendre le brouillon, Annuler = le supprimer.")) {
+      data = b.data; com = b.com; nb = b.nb || 1; dirtyData = !!b.dirtyData || change;
+      if (revoq && b.revoq) { revoq = b.revoq; dirtyVerif = !!b.dirtyVerif; nouvellePub = b.nouvellePub || null; }
+      pending.clear(); for (const [p, blob] of b.images || []) pending.set(p, blob);
+      render(); status("Brouillon repris : " + nb + " modification" + (nb > 1 ? "s" : "") + " en attente.");
+    } else await kv("del", "brouillon").catch(() => {});
+  }
+  brouillonActif = true;
+}
+
+/* ===================== Historique des publications ===================== */
+let histCache = null;
+const histDispo = () => source === "gh" || (!!GH.token && !!GH.repo);
+async function renderHist(force) {
+  const el = $("hist-liste");
+  if (!histDispo()) { el.innerHTML = `<p class="mut">L’historique est disponible avec la connexion GitHub (jeton d’accès).</p>`; return; }
+  if (!histCache || force) {
+    el.innerHTML = `<p class="mut">Chargement…</p>`;
+    try { histCache = await (await gh("/commits?path=donnees.js&sha=" + encodeURIComponent(GH.branch) + "&per_page=25")).json(); }
+    catch (e) { el.innerHTML = `<p class="mut">⚠️ ${esc(e.message)}</p>`; histCache = null; return; }
+  }
+  el.innerHTML = histCache.length ? histCache.map((c, k) => {
+    const d = new Date(c.commit.author.date).toLocaleString("fr-FR", {weekday: "short", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"});
+    return `<article class="row"><div class="ico">${k ? "🕘" : "✅"}</div><div class="r-main"><b>${esc(d)}</b><small>${esc(c.commit.message.split("\n")[0])}${k ? "" : " · version en ligne"}</small></div>` +
+      (k ? `<div class="r-act hist-act"><button data-sha="${esc(c.sha)}" data-d="${esc(d)}">Reprendre cette version</button></div>` : "") + `</article>`;
+  }).join("") : `<p class="mut">Aucune publication trouvée.</p>`;
+}
+$("hist-maj").onclick = () => renderHist(true);
+$("hist-liste").onclick = async e => {
+  const b = e.target.closest("button[data-sha]"); if (!b) return;
+  if (dirty() && !confirm("Vos modifications en cours seront remplacées par la version du " + b.dataset.d + ". Continuer ?")) return;
+  try {
+    status("Chargement de la version du " + b.dataset.d + "…");
+    const r = await gh("/contents/donnees.js?ref=" + b.dataset.sha, {headers: {"Accept": "application/vnd.github.raw+json"}});
+    const lu = lireDonnees(await r.text());
+    data = lu.d; com = lu.com; pending.clear(); dirtyData = true; nb = Math.max(nb, 1);
+    tab = "apercu"; await render();
+    status("Version du " + b.dataset.d + " chargée. Vérifiez l’aperçu puis publiez pour la remettre en ligne (ou « Annuler les modifications »).");
+  } catch (err) { status("⚠️ " + err.message, true); }
 };
 
 /* ===================== Enregistrement ===================== */
@@ -927,7 +1389,7 @@ async function save() {
     if (change.length && !confirm(change.join(" et ") + " a changé depuis son ouverture (modifié depuis un autre ordinateur ?).\nÉcraser avec vos modifications ?")) return;
     const sortie = {};
     if (dirtyData) sortie.donnees = fichierDonnees(data, com);
-    if (dirtyVerif) sortie.verif = ecrireRevoq((actuels.verif || [])[0] ?? txt.verif, revoq);
+    if (dirtyVerif) sortie.verif = ecrireVerif((actuels.verif || [])[0] ?? txt.verif);
     const used = imagesUtilisees();
     const imgs = [...pending].filter(([p]) => used.has(p));
     const noms = {donnees: "donnees.js", verif: "verif.html"};
