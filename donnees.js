@@ -16,7 +16,7 @@ const REGLAGES = {
   newsLignesMin: 5,
   epinglesMax: 3,
   contact: { icone: "✉️", texte: "Contacter le bureau", description: "", action: "Écrire", url: "https://tally.so/r/Nq7pRQ" },
-  mentions: { association: "Amicale ST93", forme: "Association régie par la loi du 1er juillet 1901", siege: "", rna: "", telephone: "", directeur: "", hebergeur: "Cloudflare, Inc.", hebergeurAdresse: "101 Townsend St, San Francisco, CA 94107, États-Unis", hebergeurTel: "+1 650 319 8930", hebergeurSite: "https://www.cloudflare.com" }
+  mentions: { association: "Amicale ST93", forme: "Association régie par la loi du 1er juillet 1901", siege: "", rna: "", telephone: "", directeur: "", hebergeur: "", hebergeurAdresse: "", hebergeurTel: "", hebergeurSite: "" }
 };
 
 // Cartes de la boutique : "icone", "texte", "description" et "action" s'affichent sur la carte.
