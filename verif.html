@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
 <title>Vérification de carte – Amicale ST93</title>
 <style>
 body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#0a1228;color:#eef1f8;font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -16,8 +17,11 @@ p{color:#a9b4cf;font-size:.9rem}
 <div class="carte" id="carte"><div class="icone" id="ic">🔎</div><h2 id="t">Vérification…</h2><div id="d"></div></div>
 <p id="n"></p><p style="font-size:.75rem">Clé de vérification : 7ECE-1374-EC58</p>
 <script>
-const PUB={"kty":"EC","crv":"P-256","x":"trNGd10oSeHiqaYq6maUFsUARJUVf3lZXvkCDCTEO24","y":"Cd0yCgJ9aJodh5bmKrIokMEi75K7aSrj4sgP2fVNx1Q"}, REVOQUEES=[];
+const PUB={"kty":"EC","crv":"P-256","x":"trNGd10oSeHiqaYq6maUFsUARJUVf3lZXvkCDCTEO24","y":"Cd0yCgJ9aJodh5bmKrIokMEi75K7aSrj4sgP2fVNx1Q"};
+// Cartes révoquées : liste de numéros, gérée depuis la page de rédaction (onglet Cartes membres).
+const REVOQUEES = [];
 const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const octets=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));
 const fr=iso=>iso.split("-").reverse().join("/");
 function montrer(c,ic,t,d,n){$("carte").style.setProperty("--c",c);$("ic").textContent=ic;$("t").textContent=t;$("d").innerHTML=d||"";$("n").textContent=n||"";}
@@ -32,9 +36,9 @@ function montrer(c,ic,t,d,n){$("carte").style.setProperty("--c",c);$("ic").textC
     const ok=await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},cle,octets(s),new TextEncoder().encode(texte));
     if(!ok)throw 0;
     const [num,nom,prenom,fin]=texte.split("|");
-    const det="<dl><dt>Nom</dt><dd>"+nom+"</dd><dt>Prénom</dt><dd>"+prenom+"</dd><dt>N°</dt><dd>"+num+"</dd><dt>Valable jusqu’au</dt><dd>"+fr(fin)+"</dd></dl>";
+    const det="<dl><dt>Nom</dt><dd>"+esc(nom)+"</dd><dt>Prénom</dt><dd>"+esc(prenom)+"</dd><dt>N°</dt><dd>"+esc(num)+"</dd><dt>Valable jusqu’au</dt><dd>"+esc(fr(fin))+"</dd></dl>";
     const note="Comparez ces informations avec la carte présentée.";
-    if(REVOQUEES.includes(num))montrer("#ff6b5e","⛔","Carte révoquée",det,"Cette carte n’est plus valable.");
+    if(REVOQUEES.map(String).includes(String(num).trim()))montrer("#ff6b5e","⛔","Carte révoquée",det,"Cette carte n’est plus valable.");
     else if(fin<new Date().toLocaleDateString("sv-SE"))montrer("#f0a35a","⌛","Carte expirée",det,"Validité dépassée.");
     else montrer("#5fd39a","✅","Carte valide",det,note);
   }catch(e){montrer("#ff6b5e","❌","Carte non reconnue","","Le QR code a été modifié ou n’a pas été émis par l’amicale.");}
