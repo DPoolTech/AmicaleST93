@@ -18,7 +18,7 @@ body{margin:0;color:var(--txt);font:16px/1.55 Inter,system-ui,-apple-system,"Seg
   background:radial-gradient(1200px 500px at 50% -120px,#1b3470 0,transparent 70%) no-repeat,var(--nuit)}
 main{max-width:860px;margin:0 auto}
 .top{padding:34px 0 8px}
-h1,h2{font-family:"Playfair Display",Georgia,serif}
+h1,h2{font-family:"Titres",Georgia,serif}
 h1{margin:0;font-size:2.1rem;line-height:1.15;color:var(--or)}
 #resume{margin:6px 0 0;color:var(--mut);max-width:60ch}
 .retour{display:inline-block;margin-bottom:10px;color:var(--bleu);font-weight:600;font-size:.92rem;text-decoration:none}
@@ -46,7 +46,7 @@ summary{cursor:pointer}
 .row.past{opacity:.5;border-left-color:var(--mut)}
 .row.revoq{border-left-color:#ff6b5e}
 .r-main{flex:1;min-width:0}
-.r-main b{display:block;font-family:"Playfair Display",Georgia,serif;font-size:1.12rem;color:var(--or);overflow-wrap:anywhere}
+.r-main b{display:block;font-family:"Titres",Georgia,serif;font-size:1.12rem;color:var(--or);overflow-wrap:anywhere}
 .row.rouge .r-main b{color:#ff8b80}
 .r-main small{color:var(--mut)}
 .r-act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -96,7 +96,7 @@ textarea{min-height:130px;resize:vertical}
 #pub-wrap{font-size:.88rem;white-space:nowrap}
 /* Réglages */
 fieldset{border:1px solid var(--bd);border-radius:14px;padding:4px 18px 18px;margin:0 0 18px;background:rgba(19,36,74,.6);min-width:0}
-legend{padding:0 8px;color:var(--or);font-family:"Playfair Display",Georgia,serif;font-size:1.15rem;font-weight:700}
+legend{padding:0 8px;color:var(--or);font-family:"Titres",Georgia,serif;font-size:1.15rem;font-weight:700}
 .grille{display:grid;gap:0 14px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
 .grille>div{display:flex;flex-direction:column;justify-content:flex-end}
 .aide{margin:8px 0 0;font-size:.85rem;color:var(--mut)}
@@ -116,6 +116,11 @@ legend{padding:0 8px;color:var(--or);font-family:"Playfair Display",Georgia,seri
 .galerie-form button{position:absolute;top:3px;right:3px;padding:0;width:24px;height:24px;border-radius:50%;font-size:.8rem;line-height:1;background:rgba(5,10,25,.85)}
 #astuce-titre{color:#ffcf7a}
 .hist-act{display:flex;gap:6px}
+.etiq{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd)}
+.etiq:last-child{border-bottom:0}
+.etiq b{flex:1;min-width:0;font-size:.85rem;letter-spacing:.05em;text-transform:uppercase;overflow-wrap:anywhere}
+.etiq i{width:16px;height:16px;border-radius:50%;flex:none}
+.etiq select{width:220px;flex:none}
 .cartes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:14px}
 .cartes-grid figure{margin:0;padding:10px;border:1px solid var(--bd);border-radius:12px;background:rgba(0,0,0,.25)}
 .cartes-grid img{width:100%;border-radius:10px;display:block}
@@ -263,10 +268,16 @@ legend{padding:0 8px;color:var(--or);font-family:"Playfair Display",Georgia,seri
           <div><label for="r-epm">News épinglées affichées au maximum</label><input type="number" id="r-epm" data-k="epinglesMax" min="1" max="10"></div>
           <div><label for="r-lmax">Lignes visibles avant « Afficher toute la news »</label><input type="number" id="r-lmax" data-k="newsLignesMax" min="2" max="40"></div>
           <div><label for="r-lmin">Lignes minimum à côté d’une image</label><input type="number" id="r-lmin" data-k="newsLignesMin" min="2" max="40"></div>
+          <div><label for="r-jn">Pastille « Nouveau » pendant (jours, 0 = jamais)</label><input type="number" id="r-jn" data-k="joursNouveau" min="0" max="60"></div>
           <div><label for="r-dg">Fond des news : noir à gauche (%)</label><input type="number" id="r-dg" data-k="degradeNoirGauche" min="0" max="100"></div>
           <div><label for="r-dd">Fond des news : noir à droite (%)</label><input type="number" id="r-dd" data-k="degradeNoirDroite" min="0" max="100"></div>
         </div>
         <p class="aide">Le fond de chaque news va du noir (à gauche) vers sa couleur habituelle (à droite). 0 = pas d’assombrissement. Essaie dans l’onglet Aperçu avant de publier.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Couleurs des étiquettes</legend>
+        <p class="aide">Une news dont le titre commence par une étiquette entre crochets, par exemple [MARCHÉ DE NOËL], prend automatiquement la couleur de cette étiquette. Les étiquettes utilisées dans vos news apparaissent ici.</p>
+        <div id="etiq-liste" style="margin-top:10px"></div>
       </fieldset>
       <fieldset>
         <legend>Décor de saison</legend>
@@ -385,8 +396,9 @@ legend{padding:0 8px;color:var(--or);font-family:"Playfair Display",Georgia,seri
       <input type="url" id="f-lien" placeholder="https://">
       <label for="f-tl">Texte du lien</label>
       <input type="text" id="f-tl" placeholder="En savoir plus" autocomplete="off">
-      <p class="lbl">Couleur</p>
+      <p class="lbl" id="lbl-cn">Couleur</p>
       <div class="chips" id="c-news" role="radiogroup" aria-label="Couleur de la news"></div>
+      <p class="aide" id="note-couleur" hidden></p>
       <label class="chk" style="margin-top:16px"><input type="checkbox" id="f-masque"> 🙈 Masquer sur le site <small>(brouillon : enregistrée mais invisible tant que tu ne l’affiches pas)</small></label>
       <label class="chk" style="margin-top:10px"><input type="checkbox" id="f-pin"> 📌 Épingler (rappel cliquable en haut de la page)</label>
       <div id="g-pin" hidden>
@@ -434,7 +446,7 @@ const riche = s => esc(s)
 const BLOCS = ["REGLAGES", "LIENS", "EVENEMENTS", "NEWS"];
 // Ordre d'écriture des champs connus. Tout autre champ est conservé à la suite : rien n'est jamais perdu.
 const ORDRE = {
-  REGLAGES: ["titre", "banniere", "banniereMobile", "fondEcran", "decorSaison", "piedDePage", "newsParPage", "newsLignesMax", "newsLignesMin", "epinglesMax", "degradeNoirGauche", "degradeNoirDroite", "contact", "mentions"],
+  REGLAGES: ["titre", "banniere", "banniereMobile", "fondEcran", "decorSaison", "piedDePage", "newsParPage", "newsLignesMax", "newsLignesMin", "epinglesMax", "joursNouveau", "degradeNoirGauche", "degradeNoirDroite", "couleursEtiquettes", "contact", "mentions"],
   LIENS: ["icone", "texte", "description", "action", "url", "style", "image"],
   EVENEMENTS: ["date", "titre", "details", "couleur"],
   NEWS: ["date", "titre", "texte", "rouge", "couleur", "epingle", "epingleJusquau", "masque", "image", "galerie", "lien", "texteLien"],
@@ -443,7 +455,8 @@ const ORDRE = {
 };
 const DEF_REG = {
   titre: "Amicale ST93", banniere: "", banniereMobile: "", fondEcran: "", decorSaison: "auto", piedDePage: "Amicale ST93",
-  newsParPage: 10, newsLignesMax: 7, newsLignesMin: 5, epinglesMax: 3, degradeNoirGauche: 15, degradeNoirDroite: 3,
+  newsParPage: 10, newsLignesMax: 7, newsLignesMin: 5, epinglesMax: 3, joursNouveau: 7, degradeNoirGauche: 15, degradeNoirDroite: 3,
+  couleursEtiquettes: {"MARCHÉ DE NOËL": "rouge", "PJ93": "vert", "BOUTIQUE": "bleu", "SITE": "orange"},
   contact: {icone: "✉️", texte: "Contacter le bureau", description: "", action: "Écrire", url: ""},
   mentions: {association: "Amicale ST93", forme: "Association régie par la loi du 1er juillet 1901", siege: "", rna: "", telephone: "", directeur: "",
     hebergeur: "Cloudflare, Inc.", hebergeurAdresse: "101 Townsend St, San Francisco, CA 94107, États-Unis", hebergeurTel: "+1 650 319 8930", hebergeurSite: "https://www.cloudflare.com"}
@@ -699,7 +712,7 @@ function row(o, i, t, len, nextI) {
     lead = `<div class="badge"><b>${ok ? d.getDate() : ""}</b><span>${ok ? esc(d.toLocaleDateString("fr-FR", {month: "short"}).replace(".", "")) : ""}</span></div>`;
     title = o.titre; sub = [o.details, past ? "passé, masqué sur le site" : ""].filter(Boolean).join(", ");
   } else if (tab === "news") {
-    const nc = o.couleur || (o.rouge ? "rouge" : "or");
+    const nc = couleurNews(o);
     st = colStyle(nc, false);
     lead = o.image ? `<img class="th" data-p="${esc(o.image)}" alt="">` : `<div class="th"></div>`;
     if (o.masque) cls = "masque";
@@ -1106,9 +1119,20 @@ async function miniatures() {
     if (b) im.src = URL.createObjectURL(b); else if (/^https?:/.test(p || "")) im.src = p;
   }
 }
+const NOMS_COUL = {or: "Or", rouge: "Rouge", bleu: "Bleu", vert: "Vert", blanc: "Blanc", violet: "Violet", turquoise: "Turquoise", orange: "Orange"};
+function renderEtiquettes() {
+  const vus = new Map();
+  for (const n of data.NEWS) { const t = decoupeTitre(n.titre).tag; if (t && !vus.has(sansAccent(t))) vus.set(sansAccent(t), t); }
+  for (const k of Object.keys(data.REGLAGES.couleursEtiquettes || {})) if (!vus.has(sansAccent(k))) vus.set(sansAccent(k), k);
+  $("etiq-liste").innerHTML = vus.size ? [...vus.values()].sort((a, b) => a.localeCompare(b, "fr")).map(t => {
+    const k = cleEtiq(t), v = k ? data.REGLAGES.couleursEtiquettes[k] : "", eff = v || couleurAuto(t);
+    return `<div class="etiq"><i style="background:${TEINTES[eff]}"></i><b>${esc(t)}</b><select data-etiq="${esc(t)}" aria-label="Couleur de l’étiquette ${esc(t)}">` +
+      `<option value="">Automatique (${NOMS_COUL[couleurAuto(t)]})</option>` + Object.entries(NOMS_COUL).map(([c, nom]) => `<option value="${c}"${c === v ? " selected" : ""}>${nom}</option>`).join("") + `</select></div>`;
+  }).join("") : `<p class="mut">Aucune étiquette pour le moment.</p>`;
+}
 function renderReg() {
   document.querySelectorAll("#pane-reg [data-k]").forEach(el => { const v = getReg(el.dataset.k); el.value = v ?? ""; });
-  miniatures();
+  renderEtiquettes(); miniatures();
 }
 $("pane-reg").addEventListener("input", e => {
   const el = e.target, k = el.dataset.k; if (!k) return;
@@ -1120,6 +1144,12 @@ $("pane-reg").addEventListener("change", e => {
   const el = e.target;
   if (el.dataset.k) { if (el.type === "number") el.value = getReg(el.dataset.k); nb++; compte(); if (["banniere", "banniereMobile", "fondEcran"].includes(el.dataset.k)) miniatures(); }
   else if (el.dataset.img) choisirImageReg(el);
+  else if (el.dataset.etiq !== undefined) {
+    const map = data.REGLAGES.couleursEtiquettes = {...(data.REGLAGES.couleursEtiquettes || {})}, k = cleEtiq(el.dataset.etiq);
+    if (k) delete map[k];
+    if (el.value) map[el.dataset.etiq] = el.value;
+    dirtyData = true; nb++; renderEtiquettes(); majBarre(); compte();
+  }
 });
 async function choisirImageReg(el) {
   const f = el.files[0]; el.value = ""; if (!f) return;
@@ -1185,6 +1215,14 @@ const colStyle = (n, ev) => {
   const hex = ev && n === "rouge" ? "#e0233f" : TEINTES[n];
   return hex ? ` style="--rc:${hex};--rt:${ev && n === "rouge" ? "#fff" : "#1a1a1a"}"` : "";
 };
+// Couleur par étiquette (même règle que sur le site)
+const decoupeTitre = t => { const m = String(t || "").match(/^\s*\[([^\]]{1,40})\]\s*(.*)$/); return m ? {tag: m[1], titre: m[2] || m[1]} : {tag: "", titre: String(t || "")}; };
+const sansAccent = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/\s+/g, " ").trim();
+const PALETTE = ["rouge", "bleu", "vert", "violet", "orange", "turquoise"];
+const couleurAuto = tag => { let h = 0; for (const c of sansAccent(tag)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PALETTE[h % PALETTE.length]; };
+const cleEtiq = tag => Object.keys(data.REGLAGES.couleursEtiquettes || {}).find(k => sansAccent(k) === sansAccent(tag));
+const couleurEtiquette = tag => { const k = cleEtiq(tag); return k ? data.REGLAGES.couleursEtiquettes[k] : couleurAuto(tag); };
+const couleurNews = o => { const t = decoupeTitre(o.titre).tag; return t ? couleurEtiquette(t) : (o.couleur || (o.rouge ? "rouge" : "or")); };
 for (const [name, id] of [["cn", "c-news"], ["ce", "c-ev"]])
   $(id).innerHTML = COUL[name].map(([v, t, c], k) => `<label class="chip"><input type="radio" name="${name}" value="${v}"${k ? "" : " checked"}><i style="background:${c}"></i>${t}</label>`).join("");
 const getc = name => document.querySelector(`input[name=${name}]:checked`).value;
@@ -1225,6 +1263,12 @@ $("f-gal").onchange = async e => {
     for (const f of fichiers) { const blob = await shrink(f); formGalerie.push({path: await nomLibre(f.name), blob, nouvelle: true}); renderGalerie(); }
   } catch (err) { status("⚠️ Image illisible : " + err.message, true); }
 };
+function majCouleurForm() {
+  const t = decoupeTitre($("f-titre").value).tag, avec = !!t && editing && editing.tab === "news";
+  $("c-news").hidden = $("lbl-cn").hidden = avec; $("note-couleur").hidden = !avec;
+  if (avec) $("note-couleur").textContent = "Couleur donnée par l’étiquette [" + t + "] : " + NOMS_COUL[couleurEtiquette(t)].toLowerCase() + ". Elle se règle dans Réglages, rubrique Couleurs des étiquettes.";
+}
+$("f-titre").addEventListener("input", majCouleurForm);
 function astuceTitre() {
   const t = $("f-titre").value.replace(/^\s*\[[^\]]*\]\s*/, ""), lettres = t.match(/\p{L}/gu) || [];
   $("astuce-titre").hidden = !(editing && editing.tab === "news" && lettres.length >= 10 && lettres.filter(c => c !== c.toLowerCase()).length / lettres.length > .6);
@@ -1251,7 +1295,7 @@ async function openForm(i, base) {
   $("f-img").value = "";
   formImage = o.image || ""; formBlob = null; formNouvelle = false;
   formGalerie = tab === "news" ? (o.galerie || []).map(p => ({path: p, blob: null})) : []; renderGalerie();
-  $("dlg").showModal(); astuceTitre();
+  $("dlg").showModal(); astuceTitre(); majCouleurForm();
   showImage();
   if (shop) {
     $("f-s-ico").value = o.icone || ""; $("f-s-texte").value = o.texte || ""; $("f-s-desc").value = o.description || "";
@@ -1284,7 +1328,7 @@ $("form").onsubmit = e => {
     if (t === "agenda") { o.details = $("f-details").value.trim(); if (getc("ce") !== "auto") o.couleur = getc("ce"); }
     else {
       o.texte = $("f-texte").value.trim();
-      if (getc("cn")) o.couleur = getc("cn");
+      if (getc("cn") && !decoupeTitre(o.titre).tag) o.couleur = getc("cn");
       if ($("f-masque").checked) o.masque = true;
       if ($("f-pin").checked) { o.epingle = true; if ($("f-pin-fin").value) o.epingleJusquau = $("f-pin-fin").value; }
       if (formImage) { o.image = formImage; if (formNouvelle && formBlob) pending.set(formImage, formBlob); }

@@ -17,8 +17,10 @@ const REGLAGES = {
   newsLignesMax: 7,
   newsLignesMin: 5,
   epinglesMax: 3,
+  joursNouveau: 7,
   degradeNoirGauche: 15,
   degradeNoirDroite: 3,
+  couleursEtiquettes: {"MARCHÉ DE NOËL":"rouge","PJ93":"vert","BOUTIQUE":"bleu","SITE":"orange"},
   contact: { icone: "✉️", texte: "Contacter le bureau", description: "", action: "Écrire", url: "https://tally.so/r/Nq7pRQ" },
   mentions: { association: "Amicale ST93", forme: "Association régie par la loi du 1er juillet 1901", siege: "", rna: "", telephone: "", directeur: "", hebergeur: "Cloudflare, Inc.", hebergeurAdresse: "101 Townsend St, San Francisco, CA 94107, États-Unis", hebergeurTel: "+1 650 319 8930", hebergeurSite: "https://www.cloudflare.com" }
 };
