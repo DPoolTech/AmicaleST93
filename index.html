@@ -62,6 +62,7 @@ nav a[aria-current]::after{transform:scaleX(1)}
 
 .bandeau{background:#000;line-height:0}
 .bandeau img{display:block;width:100%;max-width:1400px;margin:0 auto;height:auto}
+[hidden]{display:none!important}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 .wrap{max-width:780px;margin:0 auto;padding:20px 16px 8px}
@@ -72,7 +73,7 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--go
 .intro{color:var(--mut);margin:-4px 0 14px}
 
 /* Dégradé : noir à gauche (--news-noir-g) qui s'efface vers la droite (--news-noir-d), réglables dans la page de rédaction */
-.news{padding:16px 18px;margin:0 0 18px;background:linear-gradient(90deg,rgba(0,0,0,var(--news-noir-g,.15)),rgba(0,0,0,var(--news-noir-d,.03))),rgba(255,255,255,.06);border:1px solid var(--bd);border-left:5px solid var(--c,var(--gold));border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.news{padding:16px 18px;margin:0 0 18px;background:linear-gradient(90deg,rgba(0,0,0,var(--news-noir-g,.15)),rgba(0,0,0,var(--news-noir-d,.03))),linear-gradient(90deg,transparent 30%,color-mix(in srgb,var(--c,var(--gold)) var(--news-teinte,0%),transparent)),rgba(255,255,255,.06);border:1px solid var(--bd);border-left:5px solid var(--c,var(--gold));border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .news:last-child{margin-bottom:0}
 .news h3{margin:0 0 4px;font-family:"Titres",Georgia,serif;font-size:1.3rem;line-height:1.25;overflow-wrap:break-word;color:var(--c,var(--gold))}
 .news .tag{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--c,var(--gold))}
@@ -100,7 +101,6 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--go
 .pg button:disabled{opacity:.4;cursor:default}
 .note:focus-visible,.plus:focus-visible,.zoom:focus-visible,.pg button:focus-visible,.lb-x:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 #epingles{display:flex;flex-direction:column;gap:8px}
-#epingles-zone{padding:12px 16px 16px}
 .note{display:flex;align-items:center;gap:10px;width:100%;padding:9px 14px;border:1px solid color-mix(in srgb,var(--c,var(--gold)) 50%,transparent);border-left:4px solid var(--c,var(--gold));border-radius:10px;background:rgba(15,30,61,.97);background:color-mix(in srgb,var(--c,var(--gold)) 14%,#0f1e3d);color:var(--txt);font:inherit;text-align:left;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.35)}
 .note:hover{background:color-mix(in srgb,var(--c,var(--gold)) 22%,#0f1e3d)}
 .note-pin{display:inline-block;flex:none;transform:rotate(20deg)}
@@ -154,33 +154,51 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--go
 .carte.horizontale .carte-go{margin:0 0 0 auto;padding:0;white-space:nowrap}
 .carte.horizontale .carte-ico{flex:0 0 64px}
 .carte.horizontale .carte-corps{display:flex;flex-direction:column;gap:2px;min-width:0}
-.agenda-bandeau{position:relative;background:linear-gradient(180deg,#0b1530,#142a57 60%,#0b1530);
-  border-top:1px solid rgba(216,180,92,.35);border-bottom:2px solid var(--gold);box-shadow:0 8px 24px rgba(0,0,0,.45)}
-.agenda-inner{max-width:1100px;margin:0 auto;padding:8px 16px 8px}
-.agenda-titre{font-family:"Titres",Georgia,serif;font-size:.85rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);
-  display:flex;align-items:center;gap:12px;margin-bottom:6px}
-.agenda-titre::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
-.agenda-piste{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;justify-content:safe center;
-  scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--gold) transparent}
-.agenda-piste .ev{flex:0 0 auto;margin:0;scroll-snap-align:start}
-.agenda-piste .empty{padding:2px 0}
-.agenda-piste .ev{flex-basis:min(78vw,260px);gap:12px;padding:8px 12px;border-left-width:4px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
-.agenda-piste .badge{flex:0 0 54px}
-.agenda-piste .badge span{font-size:.7rem;padding:2px 0}
-.agenda-piste .ev-titre{font-size:1.05rem}
-.agenda-piste .ev .tag{font-size:.8rem;margin-top:0;line-height:1.35}
-.agenda-piste .ev{padding:6px 12px}
-.agenda-piste .ev-date{flex:0 0 60px;display:flex;flex-direction:column;align-items:center;gap:2px}
-.agenda-piste .badge{flex:none;width:54px}
-.agenda-piste .badge b{display:flex;align-items:center;justify-content:center;height:28px;padding:0 0 1px;font-size:1.25rem;line-height:1;font-variant-numeric:lining-nums;font-feature-settings:"lnum"}
-.agenda-piste .badge span{font-size:.65rem;line-height:1.2;padding:1px 0}
-.agenda-piste .ev .ev-delai{display:block;margin:0;padding:0;border:0;background:none;border-radius:0;font-size:.7rem;font-weight:700;line-height:1.1;white-space:nowrap}
+/* Bloc « À ne pas manquer » : prochains évènements + rappels épinglés, dans une seule carte */
+.alu h2{font-size:1.15rem;margin-bottom:12px}
+.alu-col{min-width:0}
+.alu-col+.alu-col{margin-top:18px}
+.agenda-liste{display:flex;flex-direction:column;gap:10px}
+.alu.solo:not(.d-bandeau):not(.d-separe) .agenda-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+/* Disposition « Bandeau » et « Séparé » : les dates défilent horizontalement */
+.alu.d-bandeau .agenda-liste,.alu.d-separe .agenda-liste{flex-direction:row;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 8px;scrollbar-width:thin;scrollbar-color:var(--gold) transparent}
+.alu.d-bandeau .agenda-liste .ev,.alu.d-separe .agenda-liste .ev{flex:0 0 min(76vw,236px);scroll-snap-align:start}
+.alu.d-bandeau #epingles{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+/* Disposition « Deux colonnes » */
+.alu.d-colonnes:not(.solo){display:grid;grid-template-columns:1fr 1fr;gap:6px 26px;align-items:start}
+.alu.d-colonnes:not(.solo) .alu-col+.alu-col{margin-top:0}
+/* Disposition « Onglets » */
+.alu-onglets{display:flex;gap:2px;margin:-4px 0 16px;border-bottom:1px solid var(--bd);overflow-x:auto}
+.alu-onglets button{position:relative;padding:10px 14px;border:0;background:none;color:var(--mut);font:inherit;font-weight:600;cursor:pointer;white-space:nowrap;border-radius:10px 10px 0 0}
+.alu-onglets button:hover{background:rgba(255,255,255,.06);color:var(--txt)}
+.alu-onglets button[aria-selected="true"]{color:var(--gold)}
+.alu-onglets button[aria-selected="true"]::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--gold)}
+.alu-onglets button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.alu.d-onglets:not(.solo) h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0}
+.alu.d-onglets .alu-col+.alu-col{margin-top:0}
+.alu.d-onglets .agenda-liste,.alu.d-onglets #epingles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+/* Disposition « Séparé » : les rappels passent en tête de la rubrique News */
+.dans-news{margin:0 0 18px;padding:12px 14px 14px;border:1px dashed var(--bd);border-radius:12px;background:rgba(0,0,0,.18)}
+.dans-news h2{font-size:.95rem;margin:0 0 10px}
+.dans-news h2::after{display:none}
+.dans-news #epingles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.agenda-liste:not(.tout) .ev.au-dela{display:none}
+.agenda-liste .ev{margin:0;padding:8px 12px;gap:12px;border-left-width:4px;box-shadow:none;background:rgba(255,255,255,.05)}
+.agenda-liste .ev-date{flex:0 0 58px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.agenda-liste .badge{flex:none;width:54px}
+.agenda-liste .badge b{display:flex;align-items:center;justify-content:center;height:28px;padding:0 0 1px;font-size:1.25rem;line-height:1;font-variant-numeric:lining-nums;font-feature-settings:"lnum"}
+.agenda-liste .badge span{font-size:.65rem;line-height:1.2;padding:1px 0}
+.agenda-liste .ev-titre{font-size:1.05rem}
+.agenda-liste .ev .tag{font-size:.82rem;margin-top:0;line-height:1.35}
+.agenda-liste .ev .ev-delai{display:block;margin:0;padding:0;border:0;background:none;border-radius:0;font-size:.7rem;font-weight:700;line-height:1.1;white-space:nowrap}
+#agenda-plus{margin-top:8px}
+@media (max-width:700px){.alu.d-colonnes:not(.solo){display:block}.alu.d-colonnes:not(.solo) .alu-col+.alu-col{margin-top:18px}}
 .empty{color:var(--mut);margin:0}
 a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .etiquette{display:inline-block;margin:0 0 6px;padding:2px 10px;border-radius:999px;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
   color:var(--c,var(--gold));border:1px solid color-mix(in srgb,var(--c,var(--gold)) 55%,transparent);background:color-mix(in srgb,var(--c,var(--gold)) 12%,transparent)}
 .note .etiquette{margin:0 6px 0 0;padding:1px 8px;font-size:.66rem;vertical-align:1px}
-@media (max-width:520px){.note .etiquette{display:none}}
+.note .etiquette{display:none}
 .zoom{position:relative}
 .nb-photos{position:absolute;right:8px;bottom:8px;padding:3px 10px;border-radius:999px;background:rgba(5,10,25,.78);color:#fff;font-size:.8rem;font-weight:600;pointer-events:none}
 .lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:64px;border-radius:12px;border:1px solid var(--bd);background:rgba(255,255,255,.12);color:#fff;font-size:2rem;line-height:1;cursor:pointer}
@@ -215,7 +233,7 @@ html.anim .revele.vu{opacity:1;transform:none}
 #decor.neige span{color:#fff;text-shadow:0 0 6px rgba(255,255,255,.6)}
 #decor.trefle span{color:#5fd39a;opacity:.45}
 @keyframes tombe{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(28px,55vh) rotate(180deg)}100%{transform:translate(-12px,112vh) rotate(360deg)}}
-body.saison-stpatrick h2::after,body.saison-stpatrick .agenda-titre::after{background:linear-gradient(90deg,#5fd39a,transparent)}
+body.saison-stpatrick h2::after{background:linear-gradient(90deg,#5fd39a,transparent)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.carte,nav a,nav a::after{transition:none}.news.flash{animation:none;outline:2px solid var(--c,var(--gold))}}
 footer{text-align:center;color:rgba(255,255,255,.75);font-size:.85rem;padding:12px 0 calc(28px + env(safe-area-inset-bottom,0px))}
 footer a{color:inherit;text-decoration:none}
@@ -241,16 +259,19 @@ footer a:hover{text-decoration:underline}
   </div>
 </nav>
 
-<div class="wrap" id="epingles-zone" hidden><div id="epingles" role="region" aria-label="News épinglées"></div></div>
-
-<aside class="agenda-bandeau" id="agenda" aria-label="Agenda">
-  <div class="agenda-inner">
-    <div class="agenda-titre">📆 Prochains évènements</div>
-    <div class="agenda-piste" id="agenda-liste"></div>
-  </div>
-</aside>
-
 <div class="wrap">
+  <section class="alu revele" id="alu">
+    <div class="alu-onglets" role="tablist" aria-label="À ne pas manquer" hidden><button type="button" role="tab" data-o="agenda" aria-selected="true">📆 Agenda</button><button type="button" role="tab" data-o="epingles" aria-selected="false">📌 À ne pas manquer</button></div>
+    <div class="alu-col" id="agenda-col">
+      <h2 id="agenda">📆 Prochains évènements</h2>
+      <div class="agenda-liste" id="agenda-liste"></div>
+      <button type="button" class="plus" id="agenda-plus" aria-expanded="false" hidden></button>
+    </div>
+    <div class="alu-col" id="epingles-col" hidden>
+      <h2>📌 À ne pas manquer</h2>
+      <div id="epingles" role="region" aria-label="News épinglées"></div>
+    </div>
+  </section>
   <section id="news-sec"><h2 id="news">🆕 News</h2><div id="news-liste"></div><nav class="pg" id="news-pages" aria-label="Pages de news" hidden></nav></section>
   <section class="revele"><h2 id="boutique">🛍️ Boutique &amp; réservations</h2><div class="boutique" id="liens"></div></section>
   <section class="revele filigrane">
@@ -279,8 +300,9 @@ const R = Object.assign({titre: "Amicale ST93", banniere: "", fondEcran: "", pie
 const TITRE = R.titre, BANNIERE = R.banniere, FOND_ECRAN = R.fondEcran, PIED_DE_PAGE = R.piedDePage, CONTACT = R.contact || {};
 const entier = (v, d) => Math.max(1, parseInt(v, 10) || d);
 const pourcent = (v, d) => { const n = parseFloat(v); return Math.min(100, Math.max(0, isNaN(n) ? d : n)) / 100; };
-document.documentElement.style.setProperty("--news-noir-g", pourcent(R.degradeNoirGauche, 15));
-document.documentElement.style.setProperty("--news-noir-d", pourcent(R.degradeNoirDroite, 3));
+document.documentElement.style.setProperty("--news-noir-g", pourcent(R.degradeNoirGauche, 60));
+document.documentElement.style.setProperty("--news-noir-d", pourcent(R.degradeNoirDroite, 0));
+document.documentElement.style.setProperty("--news-teinte", pourcent(R.degradeTeinte, 14) * 100 + "%");
 const NEWS_PAR_PAGE = entier(R.newsParPage, 10), NEWS_LIGNES_MAX = entier(R.newsLignesMax, 7),
       NEWS_LIGNES_MIN = entier(R.newsLignesMin, 5), EPINGLES_MAX = entier(R.epinglesMax, 3);
 const LISTE_NEWS = DONNEES_OK ? NEWS : [];
@@ -417,16 +439,24 @@ const clicNews = e => {
 };
 $("news-liste").addEventListener("click", clicNews);
 $("news-liste").addEventListener("load", ajusterNews, true);   // une image qui finit de charger change la hauteur de référence
-$("epingles").addEventListener("click", e => {
-  const b = e.target.closest(".note"); if (!b) return;
-  const i = +b.dataset.i, page = Math.floor(i / NEWS_PAR_PAGE) + 1;
+function allerA(i) {
+  const page = Math.floor(i / NEWS_PAR_PAGE) + 1;
   if (page !== pageNews) { pageNews = page; afficherNews(false); }
   const carte = $("news-" + i), plus = carte.querySelector(".plus");
   if (!plus.hidden && !plus.previousElementSibling.classList.contains("ouvert")) plus.click();
   carte.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "start"});
   carte.classList.add("vu"); carte.focus({preventScroll: true});
   carte.classList.remove("flash"); void carte.offsetWidth; carte.classList.add("flash");
-});
+}
+$("epingles").addEventListener("click", e => { const b = e.target.closest(".note"); if (b) allerA(+b.dataset.i); });
+// Lien direct vers une news (partagé depuis la page de rédaction) : amicalest93.fr/#n-2026-12-05-vendredi-11-decembre
+const ancreNews = n => "n-" + n.date + "-" + sansAccent(decoupe(n.titre).titre).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48);
+function suivreAncre() {
+  const h = decodeURIComponent(location.hash.slice(1)); if (!h.startsWith("n-")) return;
+  const i = NEWS_PUB.findIndex(n => ancreNews(n) === h);
+  if (i >= 0) setTimeout(() => allerA(i), 350);
+}
+addEventListener("hashchange", suivreAncre);
 $("lightbox").addEventListener("click", e => {
   const b = e.target.closest(".lb-nav");
   if (b) montrerPhoto(lb.pos + (b.classList.contains("lb-suiv") ? 1 : -1)); else $("lightbox").close();
@@ -446,7 +476,20 @@ let minuterie; addEventListener("resize", () => { clearTimeout(minuterie); minut
 $("epingles").innerHTML = epingles.map(({n, i}) =>
   `<button type="button" class="note${coulNews(n) && coulNews(n) !== "or" ? " c-" + esc(coulNews(n)) : ""}" data-i="${i}" aria-label="Épinglé : ${esc(n.titre)}. Aller à la news">` +
   `<span class="note-pin" aria-hidden="true">📌</span><span class="note-t">${decoupe(n.titre).tag ? `<span class="etiquette">${esc(decoupe(n.titre).tag)}</span>` : ""}${esc(decoupe(n.titre).titre)}</span><span class="note-go">Lire →</span></button>`).join("");
-$("epingles-zone").hidden = !epingles.length;
+$("epingles-col").hidden = !epingles.length;
+
+/* Disposition du haut de page (réglable dans la page de rédaction) */
+const DISPO = ["bandeau", "onglets", "separe", "colonnes"].includes(R.dispositionHaut) ? R.dispositionHaut : "bandeau";
+const ALU = $("alu"); ALU.classList.add("d-" + DISPO);
+if (!epingles.length) ALU.classList.add("solo");
+else if (DISPO === "separe") { const col = $("epingles-col"); col.classList.add("dans-news"); $("news").after(col); ALU.classList.add("solo"); }
+else if (DISPO === "onglets") {
+  const barre = ALU.querySelector(".alu-onglets"); barre.hidden = false;
+  barre.querySelector('[data-o="epingles"]').textContent = "📌 À ne pas manquer (" + epingles.length + ")";
+  const choisir = o => { barre.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b.dataset.o === o)); $("agenda-col").hidden = o !== "agenda"; $("epingles-col").hidden = o !== "epingles"; };
+  barre.addEventListener("click", e => { const b = e.target.closest("button[data-o]"); if (b) choisir(b.dataset.o); });
+  choisir("agenda");
+}
 
 /* Apparition en douceur des rubriques et des news */
 const vigie = BOUGE && "IntersectionObserver" in window ? new IntersectionObserver(entrees => entrees.forEach(en => {
@@ -476,6 +519,7 @@ afficherNews();
 })();
 
 const aujourdhui = new Date().toLocaleDateString("sv-SE");
+const AGENDA_MAX = innerWidth < 700 ? 3 : 4;   // au-delà : bouton « Voir tout l'agenda »
 const aVenir = LISTE_EVENEMENTS.filter(e => e.date >= aujourdhui).sort((a, b) => a.date.localeCompare(b.date));
 const jourRef = new Date(aujourdhui + "T12:00:00");
 $("agenda-liste").innerHTML = aVenir.length ? aVenir.map((e, i) => {
@@ -486,11 +530,17 @@ $("agenda-liste").innerHTML = aVenir.length ? aVenir.map((e, i) => {
   const delai = n === null ? "" : n === 0 ? "Aujourd'hui" : n === 1 ? "Demain" : `J-${n}`;
   const c = e.couleur || "auto";
   const cls = c === "or" || (c === "auto" && i === 0) ? " prochain" : c === "auto" || c === "rouge" ? "" : " cc c-" + esc(c);
-  return `<div class="ev${cls}"><div class="ev-date"><div class="badge"><b>${jour}</b><span>${esc(mois)}</span></div>` +
+  return `<div class="ev${cls}${i >= AGENDA_MAX ? " au-dela" : ""}"><div class="ev-date"><div class="badge"><b>${jour}</b><span>${esc(mois)}</span></div>` +
     (delai ? `<span class="ev-delai">${esc(delai)}</span>` : "") + `</div>` +
     `<div class="ev-corps"><span class="ev-titre">${esc(e.titre)}</span>` +
     (e.details ? `<div class="tag">${esc(e.details)}</div>` : "") + `</div></div>`;
 }).join("") : `<p class="empty">Aucun évènement programmé pour l’instant.</p>`;
+if (DISPO === "bandeau" || DISPO === "separe") $("agenda-liste").classList.add("tout");   // tout défile horizontalement
+else if (aVenir.length > AGENDA_MAX) {
+  const bp = $("agenda-plus"), txtPlus = "Voir tout l’agenda (" + aVenir.length + " évènements)";
+  bp.hidden = false; bp.textContent = txtPlus;
+  bp.onclick = () => { const ouvert = $("agenda-liste").classList.toggle("tout"); bp.setAttribute("aria-expanded", ouvert); bp.textContent = ouvert ? "Réduire l’agenda" : txtPlus; };
+}
 
 $("contact-btn").innerHTML = !CONTACT.url ? "" :
   `<a class="carte horizontale" href="${esc(CONTACT.url)}">` +
@@ -499,6 +549,7 @@ $("contact-btn").innerHTML = !CONTACT.url ? "" :
   (CONTACT.description ? `<span class="carte-desc">${esc(CONTACT.description)}</span>` : "") + `</span>` +
   `<span class="carte-go">${esc(CONTACT.action || "Écrire")} →</span></a>`;
 $("pied").textContent = PIED_DE_PAGE;
+suivreAncre();
 
 /* Menu : met en évidence la rubrique en cours de lecture */
 (function(){

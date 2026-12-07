@@ -189,6 +189,7 @@ legend{padding:0 8px;color:var(--or);font-family:"Titres",Georgia,serif;font-siz
       <button data-t="boutique">🛍️ Boutique</button>
       <button data-t="cartes">🪪 Cartes membres</button>
       <button data-t="reglages">⚙️ Réglages</button>
+      <button data-t="partage">📣 Partage</button>
       <button data-t="historique">🕘 Historique</button>
       <button data-t="apercu">👁️ Aperçu</button>
     </nav>
@@ -248,6 +249,7 @@ legend{padding:0 8px;color:var(--or);font-family:"Titres",Georgia,serif;font-siz
         <legend>Général</legend>
         <label for="r-titre">Titre du site</label><input type="text" id="r-titre" data-k="titre">
         <label for="r-pied">Pied de page</label><input type="text" id="r-pied" data-k="piedDePage">
+        <label for="r-url">Adresse du site <small>(sert aux liens de l’onglet Partage)</small></label><input type="url" id="r-url" data-k="adresseSite">
       </fieldset>
       <fieldset>
         <legend>Images</legend>
@@ -271,8 +273,20 @@ legend{padding:0 8px;color:var(--or);font-family:"Titres",Georgia,serif;font-siz
           <div><label for="r-jn">Pastille « Nouveau » pendant (jours, 0 = jamais)</label><input type="number" id="r-jn" data-k="joursNouveau" min="0" max="60"></div>
           <div><label for="r-dg">Fond des news : noir à gauche (%)</label><input type="number" id="r-dg" data-k="degradeNoirGauche" min="0" max="100"></div>
           <div><label for="r-dd">Fond des news : noir à droite (%)</label><input type="number" id="r-dd" data-k="degradeNoirDroite" min="0" max="100"></div>
+          <div><label for="r-dt">Fond des news : couleur de la news à droite (%)</label><input type="number" id="r-dt" data-k="degradeTeinte" min="0" max="60"></div>
         </div>
-        <p class="aide">Le fond de chaque news va du noir (à gauche) vers sa couleur habituelle (à droite). 0 = pas d’assombrissement. Essaie dans l’onglet Aperçu avant de publier.</p>
+        <p class="aide">Le fond de chaque news va du noir (à gauche) vers sa couleur (à droite). Réglage conseillé : 60, 0 et 14. Mettre les trois à 0 retire l’effet. Essaie dans l’onglet Aperçu avant de publier.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Haut de page</legend>
+        <label for="r-dispo">Disposition des prochains évènements et des news épinglées</label>
+        <select id="r-dispo" data-k="dispositionHaut">
+          <option value="bandeau">Bandeau : les dates défilent en ligne, les rappels épinglés en dessous</option>
+          <option value="onglets">Onglets : « Prochains évènements » et « À ne pas manquer » dans la même carte</option>
+          <option value="separe">Séparé : les dates en haut, les rappels en tête de la rubrique News</option>
+          <option value="colonnes">Deux colonnes côte à côte</option>
+        </select>
+        <p class="aide">Change, regarde l’onglet Aperçu, et garde celle qui te plaît.</p>
       </fieldset>
       <fieldset>
         <legend>Couleurs des étiquettes</legend>
@@ -325,6 +339,25 @@ legend{padding:0 8px;color:var(--or);font-family:"Titres",Georgia,serif;font-siz
         <div class="row-btn" style="margin-top:12px"><button type="button" id="cl-scan">Chercher les images inutilisées</button><button type="button" id="cl-del" class="danger" hidden>Supprimer la sélection</button></div>
         <p class="aide" id="cl-msg"></p>
         <div class="img-grid" id="cl-grid"></div>
+      </fieldset>
+    </div>
+
+    <div id="pane-partage" hidden>
+      <p class="mut" style="margin-top:0">Prépare un message à partager sur WhatsApp (ou ailleurs) : choisis quoi partager, retouche le texte si besoin, puis ouvre WhatsApp ou copie le message. Rien ne s’affiche sur le site.</p>
+      <fieldset>
+        <legend>Que partager ?</legend>
+        <label for="pt-quoi">Contenu</label>
+        <select id="pt-quoi"></select>
+        <label class="chk" style="margin-top:12px"><input type="checkbox" id="pt-complet"> Texte complet de la news <small>(sinon un extrait)</small></label>
+        <label class="chk" style="margin-top:8px"><input type="checkbox" id="pt-lien" checked> Ajouter le lien vers le site</label>
+        <p class="aide" id="pt-alerte"></p>
+      </fieldset>
+      <fieldset>
+        <legend>Message</legend>
+        <textarea id="pt-msg" style="min-height:260px"></textarea>
+        <p class="aide">Mise en forme WhatsApp : *gras* et _italique_. Le lien ouvre le site directement sur la news, avec l’aperçu du logo.</p>
+        <div class="row-btn" style="margin-top:12px"><button type="button" class="pri" id="pt-wa">Ouvrir WhatsApp</button><button type="button" id="pt-copier">Copier le message</button><button type="button" id="pt-copier-lien">Copier le lien seul</button></div>
+        <p class="aide" id="pt-etat"></p>
       </fieldset>
     </div>
 
@@ -446,7 +479,7 @@ const riche = s => esc(s)
 const BLOCS = ["REGLAGES", "LIENS", "EVENEMENTS", "NEWS"];
 // Ordre d'écriture des champs connus. Tout autre champ est conservé à la suite : rien n'est jamais perdu.
 const ORDRE = {
-  REGLAGES: ["titre", "banniere", "banniereMobile", "fondEcran", "decorSaison", "piedDePage", "newsParPage", "newsLignesMax", "newsLignesMin", "epinglesMax", "joursNouveau", "degradeNoirGauche", "degradeNoirDroite", "couleursEtiquettes", "contact", "mentions"],
+  REGLAGES: ["titre", "adresseSite", "dispositionHaut", "banniere", "banniereMobile", "fondEcran", "decorSaison", "piedDePage", "newsParPage", "newsLignesMax", "newsLignesMin", "epinglesMax", "joursNouveau", "degradeNoirGauche", "degradeNoirDroite", "degradeTeinte", "couleursEtiquettes", "contact", "mentions"],
   LIENS: ["icone", "texte", "description", "action", "url", "style", "image"],
   EVENEMENTS: ["date", "titre", "details", "couleur"],
   NEWS: ["date", "titre", "texte", "rouge", "couleur", "epingle", "epingleJusquau", "masque", "image", "galerie", "lien", "texteLien"],
@@ -454,8 +487,8 @@ const ORDRE = {
   mentions: ["association", "forme", "siege", "rna", "telephone", "directeur", "hebergeur", "hebergeurAdresse", "hebergeurTel", "hebergeurSite"]
 };
 const DEF_REG = {
-  titre: "Amicale ST93", banniere: "", banniereMobile: "", fondEcran: "", decorSaison: "auto", piedDePage: "Amicale ST93",
-  newsParPage: 10, newsLignesMax: 7, newsLignesMin: 5, epinglesMax: 3, joursNouveau: 7, degradeNoirGauche: 15, degradeNoirDroite: 3,
+  titre: "Amicale ST93", adresseSite: "https://amicalest93.fr/", dispositionHaut: "bandeau", banniere: "", banniereMobile: "", fondEcran: "", decorSaison: "auto", piedDePage: "Amicale ST93",
+  newsParPage: 10, newsLignesMax: 7, newsLignesMin: 5, epinglesMax: 3, joursNouveau: 7, degradeNoirGauche: 60, degradeNoirDroite: 0, degradeTeinte: 14,
   couleursEtiquettes: {"MARCHÉ DE NOËL": "rouge", "PJ93": "vert", "BOUTIQUE": "bleu", "SITE": "orange"},
   contact: {icone: "✉️", texte: "Contacter le bureau", description: "", action: "Écrire", url: ""},
   mentions: {association: "Amicale ST93", forme: "Association régie par la loi du 1er juillet 1901", siege: "", rna: "", telephone: "", directeur: "",
@@ -744,11 +777,12 @@ function render() {
   if (!txt.donnees) return;
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === tab));
   const liste = !!KEYS[tab];
-  $("pane-list").hidden = !liste; $("pane-cartes").hidden = tab !== "cartes"; $("pane-reg").hidden = tab !== "reglages"; $("pane-prev").hidden = tab !== "apercu"; $("pane-hist").hidden = tab !== "historique";
+  $("pane-list").hidden = !liste; $("pane-cartes").hidden = tab !== "cartes"; $("pane-reg").hidden = tab !== "reglages"; $("pane-prev").hidden = tab !== "apercu"; $("pane-hist").hidden = tab !== "historique"; $("pane-partage").hidden = tab !== "partage";
   if (tab === "apercu") return renderPreview();
   if (tab === "cartes") return renderCartes();
   if (tab === "reglages") return renderReg();
   if (tab === "historique") return renderHist();
+  if (tab === "partage") return renderPartage();
   $("add").textContent = {news: "Ajouter une news", agenda: "Ajouter un évènement", boutique: "Ajouter une carte"}[tab];
   const list = data[KEYS[tab]], t = today();
   const ids = list.map((_, i) => i);
@@ -1376,6 +1410,57 @@ async function proposerBrouillon() {
   }
   brouillonActif = true;
 }
+
+/* ===================== Partage (WhatsApp…) ===================== */
+const adresseSite = () => { const u = (data.REGLAGES.adresseSite || "https://amicalest93.fr/").trim(); return u.endsWith("/") ? u : u + "/"; };
+const ancreNews = n => "n-" + n.date + "-" + sansAccent(decoupeTitre(n.titre).titre).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48);
+// Mise en forme du site → WhatsApp : **gras** → *gras*, *italique* → _italique_, __souligné__ → texte simple
+const versWhatsApp = t => String(t || "").replace(/__([^_\n]+)__/g, "$1").replace(/\*\*([^*\n]+)\*\*/g, "\u0001$1\u0001").replace(/\*([^*\n]+)\*/g, "_$1_").replace(/\u0001/g, "*");
+const extrait = (t, max = 350) => { if (t.length <= max) return t; const c = t.slice(0, max); const k = Math.max(c.lastIndexOf("\n"), c.lastIndexOf(" ")); return c.slice(0, k > max * .6 ? k : max).trim() + "…"; };
+const jourCourt = iso => new Date(iso + "T12:00:00").toLocaleDateString("fr-FR", {weekday: "short", day: "numeric", month: "short"});
+function lienPartage() {
+  const v = $("pt-quoi").value;
+  if (v === "agenda") return adresseSite() + "#agenda";
+  const n = data.NEWS[+v]; return n ? adresseSite() + "#" + ancreNews(n) : adresseSite();
+}
+function messagePartage() {
+  const v = $("pt-quoi").value, lien = $("pt-lien").checked;
+  if (v === "agenda") {
+    const t = today(), ev = data.EVENEMENTS.filter(e => e.date >= t).sort((a, b) => a.date.localeCompare(b.date));
+    return "*📆 Prochains évènements de l’" + data.REGLAGES.titre + "*\n\n" +
+      (ev.length ? ev.map(e => "• *" + jourCourt(e.date) + "* : " + e.titre + (e.details ? " (" + e.details + ")" : "")).join("\n") : "Aucun évènement programmé pour l’instant.") +
+      (lien ? "\n\n👉 Tout l’agenda : " + lienPartage() : "");
+  }
+  const n = data.NEWS[+v]; if (!n) return "";
+  const complet = $("pt-complet").checked || (n.texte || "").length <= 350;
+  const corps = versWhatsApp(complet ? n.texte : extrait(n.texte || ""));
+  return "*" + n.titre + "*\n\n" + corps +
+    (n.lien ? "\n\n🔗 " + (n.texteLien || "En savoir plus") + " : " + n.lien : "") +
+    (lien ? "\n\n👉 " + (complet ? "Sur le site" : "Lire la suite") + " : " + lienPartage() : "");
+}
+function majPartage() {
+  $("pt-msg").value = messagePartage(); $("pt-etat").textContent = "";
+  const v = $("pt-quoi").value, n = v === "agenda" ? null : data.NEWS[+v];
+  $("pt-complet").disabled = v === "agenda";
+  $("pt-alerte").textContent = n && n.masque ? "⚠️ Cette news est masquée sur le site : le lien n’y mènera pas." :
+    dirty() ? "⚠️ Des modifications ne sont pas encore publiées : publie d’abord, le lien mène au site en ligne." : "";
+}
+function renderPartage() {
+  const avant = $("pt-quoi").value;
+  $("pt-quoi").innerHTML = `<option value="agenda">📆 Récapitulatif des prochains évènements</option>` +
+    data.NEWS.map((n, i) => `<option value="${i}">${n.masque ? "🙈 " : ""}${esc(fmt(n.date))} · ${esc(n.titre)}</option>`).join("");
+  if ([...$("pt-quoi").options].some(o => o.value === avant)) $("pt-quoi").value = avant;
+  majPartage();
+}
+for (const id of ["pt-quoi", "pt-complet", "pt-lien"]) $(id).onchange = majPartage;
+async function copier(t, quoi) {
+  try { await navigator.clipboard.writeText(t); }
+  catch (e) { const z = document.createElement("textarea"); z.value = t; document.body.append(z); z.select(); document.execCommand("copy"); z.remove(); }
+  $("pt-etat").textContent = "✅ " + quoi + " copié : il ne reste qu’à le coller.";
+}
+$("pt-copier").onclick = () => copier($("pt-msg").value, "Message");
+$("pt-copier-lien").onclick = () => copier(lienPartage(), "Lien");
+$("pt-wa").onclick = () => window.open("https://wa.me/?text=" + encodeURIComponent($("pt-msg").value), "_blank", "noopener");
 
 /* ===================== Historique des publications ===================== */
 let histCache = null;
