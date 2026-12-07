@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Rédaction du site – Amicale ST93</title>
+<link rel="icon" href="icones/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icones/favicon-32.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<link rel="manifest" href="icones/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Amicale ST93">
 <link rel="stylesheet" href="polices/polices.css">
 <style>
 :root{--nuit:#0a1228;--marine:#13244a;--or:#d8b45c;--rouge:#e0233f;--bleu:#7fa8ff;--txt:#eef1f8;--mut:#a9b4cf;--bd:rgba(255,255,255,.14);color-scheme:dark}
@@ -258,7 +263,10 @@ legend{padding:0 8px;color:var(--or);font-family:"Playfair Display",Georgia,seri
           <div><label for="r-epm">News épinglées affichées au maximum</label><input type="number" id="r-epm" data-k="epinglesMax" min="1" max="10"></div>
           <div><label for="r-lmax">Lignes visibles avant « Afficher toute la news »</label><input type="number" id="r-lmax" data-k="newsLignesMax" min="2" max="40"></div>
           <div><label for="r-lmin">Lignes minimum à côté d’une image</label><input type="number" id="r-lmin" data-k="newsLignesMin" min="2" max="40"></div>
+          <div><label for="r-dg">Fond des news : noir à gauche (%)</label><input type="number" id="r-dg" data-k="degradeNoirGauche" min="0" max="100"></div>
+          <div><label for="r-dd">Fond des news : noir à droite (%)</label><input type="number" id="r-dd" data-k="degradeNoirDroite" min="0" max="100"></div>
         </div>
+        <p class="aide">Le fond de chaque news va du noir (à gauche) vers sa couleur habituelle (à droite). 0 = pas d’assombrissement. Essaie dans l’onglet Aperçu avant de publier.</p>
       </fieldset>
       <fieldset>
         <legend>Décor de saison</legend>
@@ -426,7 +434,7 @@ const riche = s => esc(s)
 const BLOCS = ["REGLAGES", "LIENS", "EVENEMENTS", "NEWS"];
 // Ordre d'écriture des champs connus. Tout autre champ est conservé à la suite : rien n'est jamais perdu.
 const ORDRE = {
-  REGLAGES: ["titre", "banniere", "banniereMobile", "fondEcran", "decorSaison", "piedDePage", "newsParPage", "newsLignesMax", "newsLignesMin", "epinglesMax", "contact", "mentions"],
+  REGLAGES: ["titre", "banniere", "banniereMobile", "fondEcran", "decorSaison", "piedDePage", "newsParPage", "newsLignesMax", "newsLignesMin", "epinglesMax", "degradeNoirGauche", "degradeNoirDroite", "contact", "mentions"],
   LIENS: ["icone", "texte", "description", "action", "url", "style", "image"],
   EVENEMENTS: ["date", "titre", "details", "couleur"],
   NEWS: ["date", "titre", "texte", "rouge", "couleur", "epingle", "epingleJusquau", "masque", "image", "galerie", "lien", "texteLien"],
@@ -435,7 +443,7 @@ const ORDRE = {
 };
 const DEF_REG = {
   titre: "Amicale ST93", banniere: "", banniereMobile: "", fondEcran: "", decorSaison: "auto", piedDePage: "Amicale ST93",
-  newsParPage: 10, newsLignesMax: 7, newsLignesMin: 5, epinglesMax: 3,
+  newsParPage: 10, newsLignesMax: 7, newsLignesMin: 5, epinglesMax: 3, degradeNoirGauche: 15, degradeNoirDroite: 3,
   contact: {icone: "✉️", texte: "Contacter le bureau", description: "", action: "Écrire", url: ""},
   mentions: {association: "Amicale ST93", forme: "Association régie par la loi du 1er juillet 1901", siege: "", rna: "", telephone: "", directeur: "",
     hebergeur: "Cloudflare, Inc.", hebergeurAdresse: "101 Townsend St, San Francisco, CA 94107, États-Unis", hebergeurTel: "+1 650 319 8930", hebergeurSite: "https://www.cloudflare.com"}
@@ -1104,7 +1112,7 @@ function renderReg() {
 }
 $("pane-reg").addEventListener("input", e => {
   const el = e.target, k = el.dataset.k; if (!k) return;
-  if (el.type === "number") { const v = parseInt(el.value, 10); if (isNaN(v)) return; setReg(k, Math.min(+el.max || 99, Math.max(+el.min || 1, v))); }
+  if (el.type === "number") { const v = parseInt(el.value, 10); if (isNaN(v)) return; setReg(k, Math.min(el.max !== "" ? +el.max : 99, Math.max(el.min !== "" ? +el.min : 1, v))); }
   else setReg(k, el.value.trim());
   dirtyData = true; majBarre();
 });
