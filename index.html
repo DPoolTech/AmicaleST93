@@ -82,6 +82,8 @@ nav.menu.compact .menu-lien{min-height:42px;font-size:.88rem}
 .bandeau::after{content:"";position:absolute;left:0;right:0;bottom:0;height:38%;background:linear-gradient(rgba(5,8,15,0),var(--fond));pointer-events:none}
 .bandeau img{display:block;width:100%;max-width:1400px;margin:0 auto;height:auto}
 [hidden]{display:none!important}
+.evitement{position:absolute;left:12px;top:-60px;z-index:50;padding:10px 16px;border-radius:10px;background:var(--gold);color:#1a1a1a;font-weight:700;text-decoration:none;transition:top .15s}
+.evitement:focus{top:12px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 .wrap{max-width:780px;margin:0 auto;padding:20px 16px 8px}
@@ -225,6 +227,7 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--go
 .alu.d-bandeau .agenda-liste .ev.premier,.alu.d-separe .agenda-liste .ev.premier{flex-basis:min(82vw,300px)}
 @media (max-width:700px){.alu.d-colonnes:not(.solo){display:block}.alu.d-colonnes:not(.solo) .alu-col+.alu-col{margin-top:18px}}
 .empty{color:var(--mut);margin:0}
+main.wrap:focus{outline:none}
 /* Emplacements animés pendant le chargement du contenu */
 .squelette{height:62px;border-radius:12px;background:linear-gradient(90deg,rgba(255,255,255,.04) 25%,rgba(255,255,255,.1) 50%,rgba(255,255,255,.04) 75%) 0 0/200% 100%;animation:charge 1.3s linear infinite}
 .alu.d-bandeau .squelette,.alu.d-separe .squelette{flex:0 0 min(76vw,236px)}
@@ -233,7 +236,7 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--go
 @media (prefers-reduced-motion:reduce){.squelette{animation:none}}
 a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .etiquette{display:inline-block;margin:0 0 6px;padding:2px 10px;border-radius:999px;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
-  color:var(--c,var(--gold));border:1px solid color-mix(in srgb,var(--c,var(--gold)) 55%,transparent);background:color-mix(in srgb,var(--c,var(--gold)) 12%,transparent)}
+  color:var(--c,var(--gold));border:1px solid color-mix(in srgb,var(--c,var(--gold)) 55%,transparent);background:color-mix(in srgb,var(--c,var(--gold)) 7%,transparent)}
 .note .etiquette{margin:0 6px 0 0;padding:1px 8px;font-size:.66rem;vertical-align:1px}
 .note .etiquette{display:none}
 .zoom{position:relative}
@@ -284,12 +287,13 @@ footer.pied{margin-top:28px;padding:30px 16px calc(26px + env(safe-area-inset-bo
 .pied-bas{display:flex;align-items:center;gap:6px;font-size:.8rem}
 footer a{color:inherit;text-decoration:none}
 footer a:hover{text-decoration:underline}
-.cadenas{display:inline-flex;vertical-align:middle;margin-left:10px;padding:4px;border-radius:6px;opacity:.3;transition:opacity .15s}
+.cadenas{display:inline-flex;vertical-align:middle;margin-left:6px;padding:9px;border-radius:8px;opacity:.5;transition:opacity .15s}
 .cadenas:hover,.cadenas:focus-visible{opacity:.85}
 .cadenas svg{width:13px;height:13px;fill:currentColor}
 </style>
 </head>
 <body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-news" viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8.5h3V17a2 2 0 0 1-2 2"/><path d="M7.5 9h6M7.5 12.5h6M7.5 16h4"/></symbol>
   <symbol id="i-agenda" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h2M11 14h2M14.5 14h2M7.5 17h2M11 17h2"/></symbol>
@@ -314,12 +318,12 @@ footer a:hover{text-decoration:underline}
   </div>
 </nav>
 
-<div class="wrap">
+<main class="wrap" id="contenu" tabindex="-1">
   <section class="alu revele" id="alu">
-    <div class="alu-onglets" role="tablist" aria-label="À ne pas manquer" hidden><button type="button" role="tab" data-o="agenda" aria-selected="true"><svg class="ico" aria-hidden="true"><use href="#i-agenda"/></svg> Agenda</button><button type="button" role="tab" data-o="epingles" aria-selected="false"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg> À ne pas manquer</button></div>
+    <div class="alu-onglets" role="tablist" aria-label="À ne pas manquer" hidden><button type="button" role="tab" id="onglet-agenda" aria-controls="agenda-col" data-o="agenda" aria-selected="true"><svg class="ico" aria-hidden="true"><use href="#i-agenda"/></svg> Agenda</button><button type="button" role="tab" id="onglet-epingles" aria-controls="epingles-col" data-o="epingles" aria-selected="false" tabindex="-1"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg> À ne pas manquer</button></div>
     <div class="alu-col" id="agenda-col">
       <h2 id="agenda"><svg class="ico" aria-hidden="true"><use href="#i-agenda"/></svg> Prochains évènements</h2>
-      <div class="agenda-liste" id="agenda-liste"><div class="squelette"></div><div class="squelette"></div><div class="squelette"></div></div>
+      <div class="agenda-liste" id="agenda-liste" aria-busy="true"><div class="squelette" aria-hidden="true"></div><div class="squelette" aria-hidden="true"></div><div class="squelette" aria-hidden="true"></div></div>
       <button type="button" class="plus" id="agenda-plus" aria-expanded="false" hidden></button>
     </div>
     <div class="alu-col" id="epingles-col" hidden>
@@ -327,14 +331,14 @@ footer a:hover{text-decoration:underline}
       <div id="epingles" role="region" aria-label="News épinglées"></div>
     </div>
   </section>
-  <section id="news-sec"><h2 id="news"><svg class="ico" aria-hidden="true"><use href="#i-news"/></svg> News</h2><div id="news-liste"><div class="squelette grand"></div><div class="squelette grand"></div></div><nav class="pg" id="news-pages" aria-label="Pages de news" hidden></nav></section>
+  <section id="news-sec"><h2 id="news"><svg class="ico" aria-hidden="true"><use href="#i-news"/></svg> News</h2><div id="news-liste" aria-busy="true"><div class="squelette grand" aria-hidden="true"></div><div class="squelette grand" aria-hidden="true"></div></div><nav class="pg" id="news-pages" aria-label="Pages de news" hidden></nav></section>
   <section class="revele"><h2 id="boutique"><svg class="ico" aria-hidden="true"><use href="#i-boutique"/></svg> Boutique &amp; réservations</h2><div class="boutique" id="liens"></div></section>
   <section class="revele filigrane">
     <h2 id="contact"><svg class="ico" aria-hidden="true"><use href="#i-contact"/></svg> Contacter le bureau</h2>
     <p class="intro">Une question, une suggestion ? Écris-nous via le formulaire, un membre du bureau te répondra.</p>
     <div id="contact-btn"></div>
   </section>
-</div>
+</main>
 <footer class="pied">
   <div class="pied-in">
     <img class="pied-logo" src="images/logo-st93.png" alt="" width="72" height="72">
@@ -391,12 +395,14 @@ if (R.banniereMobile) $("banniere-mobile").srcset = R.banniereMobile;
 const BOUGE = !matchMedia("(prefers-reduced-motion:reduce)").matches;
 // Étiquette en tête de titre : "[MARCHÉ DE NOËL] Vendredi…" → pastille + titre
 const decoupe = t => { const m = String(t || "").match(/^\s*\[([^\]]{1,40})\]\s*(.*)$/); return m ? {tag: m[1], titre: m[2] || m[1]} : {tag: "", titre: String(t || "")}; };
+// Point important de la photo (choisi dans la page de rédaction) : le recadrage se fait autour
+const cadrage = c => /^\d{1,3}% \d{1,3}%$/.test(c || "") ? ` style="object-position:${c}"` : "";
 const photosNews = n => [n.image, ...(Array.isArray(n.galerie) ? n.galerie : [])].filter(Boolean);
 if (FOND_ECRAN) { document.body.classList.add("avec-fond"); document.body.style.backgroundImage = `url("${FOND_ECRAN}")`; }
 
 $("liens").innerHTML = LISTE_LIENS.map(l =>
   `<a class="carte ${esc(l.style)}${l.image ? " avec-photo" : ""}" href="${esc(l.url)}">` +
-  (l.image ? `<span class="carte-photo"><img src="${esc(l.image)}" alt="" loading="lazy"></span>` : `<span class="carte-ico">${esc(l.icone)}</span>`) +
+  (l.image ? `<span class="carte-photo"><img src="${esc(l.image)}" alt="" loading="lazy"${cadrage(l.cadrage)}></span>` : `<span class="carte-ico">${esc(l.icone)}</span>`) +
   `<span class="carte-titre">${esc(l.texte)}</span>` +
   (l.description ? `<span class="carte-desc">${esc(l.description)}</span>` : "") +
   `<span class="carte-go">${esc(l.action || "Accéder")} →</span></a>`).join("");
@@ -422,7 +428,7 @@ const carteNews = (n, i) => {
   return `<div class="news revele${i === 0 ? " une" : ""}${ph.length ? " avec-image" : ""}${coulNews(n) === "rouge" ? " rouge" : ""}${coulNews(n) && coulNews(n) !== "or" ? " c-" + esc(coulNews(n)) : ""}" id="news-${i}" tabindex="-1">` +
   `<div class="news-tete">${estNouveau(n) ? `<div class="nouveau">Nouveau</div>` : ""}${epingleIdx.has(i) ? `<div class="pin"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg> Épinglé</div>` : ""}${t.tag ? `<div class="etiquette">${esc(t.tag)}</div>` : ""}<h3>${esc(t.titre)}</h3><div class="tag">${fmt(n.date)}</div></div>` +
   `<div class="news-contenu">` +
-  (ph.length ? `<figure class="news-fig"><button type="button" class="zoom" data-n="${i}" aria-label="${ph.length > 1 ? "Voir les " + ph.length + " photos" : "Agrandir l’image"} : ${esc(t.titre)}"><img src="${esc(ph[0])}" alt="${esc(t.titre)}" loading="lazy">${ph.length > 1 ? `<span class="nb-photos"><svg class="ico" aria-hidden="true"><use href="#i-photo"/></svg> ${ph.length}</span>` : ""}</button><figcaption>${ph.length > 1 ? ph.length + " photos · cliquez pour les voir" : "Cliquez pour agrandir"}</figcaption></figure>` : "") +
+  (ph.length ? `<figure class="news-fig"><button type="button" class="zoom" data-n="${i}" aria-label="${ph.length > 1 ? "Voir les " + ph.length + " photos" : "Agrandir l’image"} : ${esc(t.titre)}"><img src="${esc(ph[0])}" alt="${esc(t.titre)}" loading="lazy"${n.image ? cadrage(n.cadrage) : ""}>${ph.length > 1 ? `<span class="nb-photos"><svg class="ico" aria-hidden="true"><use href="#i-photo"/></svg> ${ph.length}</span>` : ""}</button><figcaption>${ph.length > 1 ? ph.length + " photos · cliquez pour les voir" : "Cliquez pour agrandir"}</figcaption></figure>` : "") +
   `<div class="news-corps">` +
   `<div class="news-texte"><p>${riche(n.texte)}</p></div>` +
   `<button type="button" class="plus" aria-expanded="false" hidden>Afficher toute la news</button>` +
@@ -465,6 +471,7 @@ function afficherNews(defiler) {
     h += `<button type="button" data-p="${pageNews + 1}"${pageNews === nbPages ? " disabled" : ""}>Suivant</button>`;
     pg.innerHTML = h;
   }
+  $("news-liste").removeAttribute("aria-busy");
   ajusterNews();
   observer();
   if (defiler) $("news-sec").scrollIntoView({block: "start"});
@@ -557,8 +564,17 @@ else if (DISPO === "separe") { const col = $("epingles-col"); col.classList.add(
 else if (DISPO === "onglets") {
   const barre = ALU.querySelector(".alu-onglets"); barre.hidden = false;
   barre.querySelector('[data-o="epingles"]').innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg> À ne pas manquer (' + epingles.length + ")";
-  const choisir = o => { barre.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b.dataset.o === o)); $("agenda-col").hidden = o !== "agenda"; $("epingles-col").hidden = o !== "epingles"; };
+  for (const [col, ong] of [["agenda-col", "onglet-agenda"], ["epingles-col", "onglet-epingles"]]) { $(col).setAttribute("role", "tabpanel"); $(col).setAttribute("aria-labelledby", ong); }
+  const choisir = (o, focus) => {
+    barre.querySelectorAll("button").forEach(b => { const oui = b.dataset.o === o; b.setAttribute("aria-selected", oui); b.tabIndex = oui ? 0 : -1; if (oui && focus) b.focus(); });
+    $("agenda-col").hidden = o !== "agenda"; $("epingles-col").hidden = o !== "epingles";
+  };
   barre.addEventListener("click", e => { const b = e.target.closest("button[data-o]"); if (b) choisir(b.dataset.o); });
+  barre.addEventListener("keydown", e => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+    e.preventDefault(); const actif = barre.querySelector('[aria-selected="true"]').dataset.o;
+    choisir(e.key === "Home" ? "agenda" : e.key === "End" ? "epingles" : actif === "agenda" ? "epingles" : "agenda", true);
+  });
   choisir("agenda");
 }
 
@@ -607,6 +623,7 @@ $("agenda-liste").innerHTML = aVenir.length ? aVenir.map((e, i) => {
     `<div class="ev-corps">${i === 0 && compte ? `<span class="ev-compte">${esc(compte)}</span>` : ""}<span class="ev-titre">${esc(e.titre)}</span>` +
     (e.details ? `<div class="tag">${esc(e.details)}</div>` : "") + `</div></div>`;
 }).join("") : `<p class="empty">Aucun évènement programmé pour l’instant.</p>`;
+$("agenda-liste").removeAttribute("aria-busy");
 if (DISPO === "bandeau" || DISPO === "separe") $("agenda-liste").classList.add("tout");   // tout défile horizontalement
 else if (aVenir.length > AGENDA_MAX) {
   const bp = $("agenda-plus"), txtPlus = "Voir tout l’agenda (" + aVenir.length + " évènements)";

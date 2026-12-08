@@ -90,7 +90,14 @@ textarea{min-height:130px;resize:vertical}
 .tools button{min-width:40px}
 .tools small{color:var(--mut)}
 #apercu{min-height:44px;padding:10px 12px;background:rgba(0,0,0,.25);border:1px dashed var(--bd);border-radius:8px;white-space:pre-line;overflow-wrap:anywhere}
-#prev{max-width:100%;max-height:160px;border-radius:10px;margin-top:8px;display:block}
+#prev{display:block;max-width:100%;max-height:220px;border-radius:10px}
+.cadrage{position:relative;display:inline-block;margin-top:8px;cursor:crosshair;line-height:0}
+.cadrage-point{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 2px var(--or),0 0 10px rgba(0,0,0,.7);pointer-events:none}
+.cadrage-point::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#fff}
+dialog.large{width:min(880px,96vw)}
+#f-apercu{display:block;width:100%;height:480px;margin-top:8px;border:1px solid var(--bd);border-radius:12px;background:#05080f}
+#g-apercu-news{margin-top:18px;color:var(--txt)}
+#g-apercu-news summary{font-weight:600}
 .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
 .gh{display:grid;gap:10px;grid-template-columns:1fr 140px}
 .gh .full{grid-column:1/-1}
@@ -114,10 +121,15 @@ legend{padding:0 8px;color:var(--or);font-family:"Titres",Georgia,serif;font-siz
 /* Cartes */
 .rv-add{display:flex;gap:10px;margin:0 0 18px}
 .rv-add input{flex:1}
-.galerie-form{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.galerie-form figure{position:relative;margin:0;width:86px}
-.galerie-form img{display:block;width:86px;height:64px;object-fit:cover;border-radius:8px;background:rgba(255,255,255,.07)}
-.galerie-form button{position:absolute;top:3px;right:3px;padding:0;width:24px;height:24px;border-radius:50%;font-size:.8rem;line-height:1;background:rgba(5,10,25,.85)}
+.galerie-form{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.galerie-form figure{position:relative;margin:0;width:112px;cursor:grab;border-radius:9px;outline:2px solid transparent;transition:outline-color .15s,opacity .15s}
+.galerie-form figure.glisse{opacity:.4}
+.galerie-form figure.survol{outline-color:var(--or)}
+.galerie-form img{display:block;width:112px;height:80px;object-fit:cover;border-radius:8px;background:rgba(255,255,255,.07);pointer-events:none}
+.galerie-form .g-x{position:absolute;top:3px;right:3px}
+.galerie-form .g-act{position:absolute;left:3px;right:3px;bottom:3px;display:flex;justify-content:space-between;gap:2px}
+.galerie-form button{padding:0;width:26px;height:26px;border-radius:50%;font-size:.8rem;line-height:1;background:rgba(5,10,25,.88)}
+.galerie-form .g-num{position:absolute;top:4px;left:5px;padding:0 6px;border-radius:999px;background:rgba(5,10,25,.88);font-size:.7rem;font-weight:700}
 #astuce-titre{color:#ffcf7a}
 .hist-act{display:flex;gap:6px}
 .etiq{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd)}
@@ -422,13 +434,15 @@ legend{padding:0 8px;color:var(--or);font-family:"Titres",Georgia,serif;font-siz
       <div id="slot-img-news"><div id="g-img">
         <label for="f-img" id="f-img-lbl">Image principale <small>(facultatif)</small></label>
         <input type="file" id="f-img" accept="image/*">
-        <img id="prev" alt="" hidden>
+        <div class="cadrage" id="cadrage-zone" title="Clique sur la partie importante de la photo" hidden><img id="prev" alt="Aperçu de l’image"><span class="cadrage-point" id="cadrage-point"></span></div>
+        <p class="aide" id="cadrage-aide" hidden>🎯 Clique sur la partie importante de la photo (un visage, le titre d’une affiche…) : le site recadrera autour. <button type="button" id="cadrage-raz">Recentrer</button></p>
         <p class="mut" id="img-name" style="margin:6px 0 0"></p>
         <button type="button" id="img-del" hidden style="margin-top:6px">Retirer l’image</button>
       </div></div>
       <label for="f-gal">Autres photos <small>(facultatif : elles défilent quand on agrandit l’image)</small></label>
       <input type="file" id="f-gal" accept="image/*" multiple>
       <div class="galerie-form" id="galerie-liste"></div>
+      <p class="aide" id="galerie-aide" hidden>Fais glisser les photos pour changer leur ordre (ou ◀ ▶). ★ en fait l’image principale.</p>
       <label for="f-lien">Lien <small>(facultatif, adresse complète en https://)</small></label>
       <input type="url" id="f-lien" placeholder="https://">
       <label for="f-tl">Texte du lien</label>
@@ -443,6 +457,10 @@ legend{padding:0 8px;color:var(--or);font-family:"Titres",Georgia,serif;font-siz
         <input type="date" id="f-pin-fin">
       </div>
       <p class="mut" style="margin:6px 0 0;font-size:.85rem">La news reste à sa place dans la liste ; un petit rappel cliquable s’affiche en haut de la page. Idéal : une ou deux épingles.</p>
+      <details id="g-apercu-news" open><summary>Aperçu en direct</summary>
+        <p class="aide">La news telle qu’elle apparaîtra sur le site, mise à jour pendant que tu écris.</p>
+        <iframe id="f-apercu" title="Aperçu de la news" sandbox="allow-scripts"></iframe>
+      </details>
     </div>
 
     <div id="g-shop">
@@ -484,9 +502,9 @@ const BLOCS = ["REGLAGES", "LIENS", "EVENEMENTS", "NEWS"];
 // Ordre d'écriture des champs connus. Tout autre champ est conservé à la suite : rien n'est jamais perdu.
 const ORDRE = {
   REGLAGES: ["titre", "miseAJour", "adresseSite", "dispositionHaut", "banniere", "banniereMobile", "fondEcran", "decorSaison", "piedDePage", "newsParPage", "newsLignesMax", "newsLignesMin", "epinglesMax", "joursNouveau", "degradeNoirGauche", "degradeNoirDroite", "degradeTeinte", "couleursEtiquettes", "contact", "mentions"],
-  LIENS: ["icone", "texte", "description", "action", "url", "style", "image"],
+  LIENS: ["icone", "texte", "description", "action", "url", "style", "image", "cadrage"],
   EVENEMENTS: ["date", "titre", "details", "couleur"],
-  NEWS: ["date", "titre", "texte", "rouge", "couleur", "epingle", "epingleJusquau", "masque", "image", "galerie", "lien", "texteLien"],
+  NEWS: ["date", "titre", "texte", "rouge", "couleur", "epingle", "epingleJusquau", "masque", "image", "cadrage", "galerie", "lien", "texteLien"],
   contact: ["icone", "texte", "description", "action", "url"],
   mentions: ["association", "forme", "siege", "rna", "telephone", "directeur", "hebergeur", "hebergeurAdresse", "hebergeurTel", "hebergeurSite"]
 };
@@ -569,7 +587,7 @@ const KEYS = {news: "NEWS", agenda: "EVENEMENTS", boutique: "LIENS"};
 let source = "", dirHandle = null, fh = {donnees: null, index: null, verif: null};
 let txt = {donnees: "", index: "", verif: ""};
 let data = {}, com = {}, revoq = null;
-let tab = "news", editing = null, dirtyData = false, dirtyVerif = false, nb = 0, formImage = "", formBlob = null, formNouvelle = false, formGalerie = [];
+let tab = "news", editing = null, dirtyData = false, dirtyVerif = false, nb = 0, formImage = "", formBlob = null, formNouvelle = false, formGalerie = [], formCadrage = "";
 const pending = new Map(), blobCache = new Map();
 const dirty = () => dirtyData || dirtyVerif;
 let GH = {repo: "", branch: "main", token: ""};
@@ -1282,24 +1300,66 @@ $("f-texte").onkeydown = e => {
 };
 
 /* ===================== Formulaire ===================== */
+function placerPoint() {
+  const [x, y] = (formCadrage || "50% 50%").split(" ");
+  $("cadrage-point").style.left = x; $("cadrage-point").style.top = y;
+}
 function showImage() {
-  $("prev").hidden = !formBlob;
+  $("cadrage-zone").hidden = $("cadrage-aide").hidden = !formBlob;
   if (formBlob) $("prev").src = URL.createObjectURL(formBlob);
   $("img-name").textContent = formImage ? "Image : " + formImage : "";
   $("img-del").hidden = !formImage;
+  placerPoint(); majApercuForm();
 }
+$("cadrage-zone").onclick = e => {
+  const r = $("prev").getBoundingClientRect();
+  const x = Math.round(Math.min(100, Math.max(0, (e.clientX - r.left) / r.width * 100)));
+  const y = Math.round(Math.min(100, Math.max(0, (e.clientY - r.top) / r.height * 100)));
+  formCadrage = x + "% " + y + "%"; placerPoint(); majApercuForm();
+};
+$("cadrage-raz").onclick = () => { formCadrage = ""; placerPoint(); majApercuForm(); };
 function renderGalerie() {
-  $("galerie-liste").innerHTML = formGalerie.map((g, k) => `<figure><img data-k="${k}" alt=""><button type="button" data-k="${k}" title="Retirer cette photo" aria-label="Retirer cette photo">✕</button></figure>`).join("");
+  const n = formGalerie.length;
+  $("galerie-aide").hidden = n < 1;
+  $("galerie-liste").innerHTML = formGalerie.map((g, k) => `<figure draggable="true" data-k="${k}"><img data-k="${k}" alt="Photo ${k + 2}"><span class="g-num">${k + 2}</span>` +
+    `<button type="button" class="g-x" data-a="del" data-k="${k}" title="Retirer cette photo" aria-label="Retirer la photo ${k + 2}">✕</button>` +
+    `<span class="g-act"><button type="button" data-a="g" data-k="${k}" title="Avancer" aria-label="Avancer la photo ${k + 2}"${k ? "" : " disabled"}>◀</button>` +
+    `<button type="button" data-a="une" data-k="${k}" title="En faire l’image principale" aria-label="Faire de la photo ${k + 2} l’image principale">★</button>` +
+    `<button type="button" data-a="d" data-k="${k}" title="Reculer" aria-label="Reculer la photo ${k + 2}"${k < n - 1 ? "" : " disabled"}>▶</button></span></figure>`).join("");
   formGalerie.forEach(async (g, k) => {
     if (!g.blob) g.blob = await getBlob(g.path);
     const im = document.querySelector(`#galerie-liste img[data-k="${k}"]`); if (im && g.blob) im.src = URL.createObjectURL(g.blob);
   });
 }
-$("galerie-liste").onclick = e => { const b = e.target.closest("button[data-k]"); if (b) { formGalerie.splice(+b.dataset.k, 1); renderGalerie(); } };
+function deplacerPhoto(de, vers) {
+  if (vers < 0 || vers >= formGalerie.length || de === vers) return;
+  const [g] = formGalerie.splice(de, 1); formGalerie.splice(vers, 0, g); renderGalerie(); majApercuForm();
+}
+$("galerie-liste").onclick = e => {
+  const b = e.target.closest("button[data-a]"); if (!b) return;
+  const k = +b.dataset.k;
+  if (b.dataset.a === "del") { formGalerie.splice(k, 1); renderGalerie(); majApercuForm(); }
+  else if (b.dataset.a === "g") deplacerPhoto(k, k - 1);
+  else if (b.dataset.a === "d") deplacerPhoto(k, k + 1);
+  else if (b.dataset.a === "une") {
+    // Échange avec l'image principale (l'ancienne principale prend sa place dans la galerie)
+    const g = formGalerie[k], ancienne = formImage ? {path: formImage, blob: formBlob, nouvelle: formNouvelle} : null;
+    formImage = g.path; formBlob = g.blob; formNouvelle = !!g.nouvelle; formCadrage = "";
+    if (ancienne) formGalerie[k] = ancienne; else formGalerie.splice(k, 1);
+    renderGalerie(); showImage();
+    if (!formBlob && formImage) getBlob(formImage).then(b => { formBlob = b; showImage(); });
+  }
+};
+let glisseK = null;
+$("galerie-liste").addEventListener("dragstart", e => { const f = e.target.closest("figure"); if (!f) return; glisseK = +f.dataset.k; f.classList.add("glisse"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", f.dataset.k); });
+$("galerie-liste").addEventListener("dragend", () => { glisseK = null; document.querySelectorAll("#galerie-liste figure").forEach(f => f.classList.remove("glisse", "survol")); });
+$("galerie-liste").addEventListener("dragover", e => { const f = e.target.closest("figure"); if (glisseK === null || !f) return; e.preventDefault(); document.querySelectorAll("#galerie-liste figure").forEach(x => x.classList.toggle("survol", x === f)); });
+$("galerie-liste").addEventListener("drop", e => { const f = e.target.closest("figure"); if (glisseK === null || !f) return; e.preventDefault(); const de = glisseK; glisseK = null; deplacerPhoto(de, +f.dataset.k); });
 $("f-gal").onchange = async e => {
   const fichiers = [...e.target.files]; e.target.value = "";
   try {
     for (const f of fichiers) { const blob = await shrink(f); formGalerie.push({path: await nomLibre(f.name, "images_news", extImage(blob)), blob, nouvelle: true}); renderGalerie(); }
+    majApercuForm();
   } catch (err) { status("⚠️ Image illisible : " + err.message, true); }
 };
 function majCouleurForm() {
@@ -1332,7 +1392,8 @@ async function openForm(i, base) {
   setc("cn", o.couleur || (o.rouge ? "rouge" : "")); setc("ce", o.couleur || "auto");
   $("f-masque").checked = !!o.masque; $("f-pin").checked = !!o.epingle; $("f-pin-fin").value = o.epingleJusquau || ""; $("g-pin").hidden = !o.epingle;
   $("f-img").value = "";
-  formImage = o.image || ""; formBlob = null; formNouvelle = false;
+  formImage = o.image || ""; formBlob = null; formNouvelle = false; formCadrage = o.cadrage || "";
+  $("dlg").classList.toggle("large", tab === "news"); $("g-apercu-news").hidden = !txt.index;
   formGalerie = tab === "news" ? (o.galerie || []).map(p => ({path: p, blob: null})) : []; renderGalerie();
   $("dlg").showModal(); astuceTitre(); majCouleurForm();
   showImage();
@@ -1344,16 +1405,53 @@ async function openForm(i, base) {
 }
 $("cancel").onclick = () => $("dlg").close();
 $("f-pin").onchange = () => { $("g-pin").hidden = !$("f-pin").checked; };
-$("img-del").onclick = () => { formImage = ""; formBlob = null; showImage(); };
+$("img-del").onclick = () => { formImage = ""; formBlob = null; formCadrage = ""; showImage(); };
 $("f-img").onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   try {
     const shop = editing.tab === "boutique";
     formBlob = await shrink(f, shop ? 900 : 1200);
-    formImage = await nomLibre(f.name, shop ? "images_boutique" : "images_news", extImage(formBlob)); formNouvelle = true;
+    formImage = await nomLibre(f.name, shop ? "images_boutique" : "images_news", extImage(formBlob)); formNouvelle = true; formCadrage = "";
     showImage();
   } catch (err) { status("⚠️ Image illisible : " + err.message, true); }
 };
+// Lit le formulaire d'une news sans rien enregistrer (sert à la validation et à l'aperçu en direct)
+function lireFormNews() {
+  const o = {date: $("f-date").value, titre: $("f-titre").value.trim(), texte: $("f-texte").value.trim()};
+  if (getc("cn") && !decoupeTitre(o.titre).tag) o.couleur = getc("cn");
+  if ($("f-masque").checked) o.masque = true;
+  if ($("f-pin").checked) { o.epingle = true; if ($("f-pin-fin").value) o.epingleJusquau = $("f-pin-fin").value; }
+  if (formImage) { o.image = formImage; if (formCadrage && formCadrage !== "50% 50%") o.cadrage = formCadrage; }
+  if (formGalerie.length) o.galerie = formGalerie.map(g => g.path);
+  const l = $("f-lien").value.trim();
+  if (l) { o.lien = l; o.texteLien = $("f-tl").value.trim(); }
+  return o;
+}
+/* Aperçu en direct : la vraie page du site, réduite à cette seule news */
+const urlsBlob = new WeakMap();
+const dataUrlCache = async b => { if (!urlsBlob.has(b)) urlsBlob.set(b, await dataUrl(b)); return urlsBlob.get(b); };
+let apercuMinuterie = null;
+function majApercuForm() {
+  clearTimeout(apercuMinuterie);
+  apercuMinuterie = setTimeout(construireApercuForm, 450);
+}
+async function construireApercuForm() {
+  if (!editing || editing.tab !== "news" || !txt.index || !$("dlg").open || !$("g-apercu-news").open) return;
+  const o = lireFormNews(); delete o.masque;
+  const une = !data.NEWS.some((n, i) => i !== editing.i && !n.masque && n.date > o.date);
+  await chargerPolicesAperçu();
+  let src = txt.index.replace(/<script>\/\*DONNEES\*\/[\s\S]*?<\/script>|<script src="donnees\.js[^"]*"><\/script>/, () => "<script>\n" + fichierDonnees({...data, NEWS: [o]}, com) + "\n<\/script>");
+  src = src.replace(/<link rel="stylesheet" href="polices\/polices\.css">/, () => policesAperçu);
+  const blobs = new Map(); if (formImage && formBlob) blobs.set(formImage, formBlob); formGalerie.forEach(g => { if (g.blob) blobs.set(g.path, g.blob); });
+  for (const [p, b] of blobs) src = src.split('"' + p + '"').join('"' + await dataUrlCache(b) + '"');
+  const css = "<style>header.bandeau,nav.menu,#alu,.wrap>section:not(#news-sec),footer,#decor,.dans-news,#news-pages,#news-sec>h2{display:none!important}" +
+    ".wrap{padding:8px 10px}#news-sec{margin:0;padding:14px}html.anim .revele{opacity:1!important;transform:none!important}body{min-height:0}</style>";
+  const js = une ? "" : "<script>document.querySelectorAll('.news.une').forEach(n=>n.classList.remove('une'));if(typeof ajusterNews==='function')ajusterNews();<\/script>";
+  if (editing && editing.tab === "news" && $("dlg").open) $("f-apercu").srcdoc = src.replace("</body>", css + js + "</body>");
+}
+$("form").addEventListener("input", () => { if (editing && editing.tab === "news") majApercuForm(); });
+$("form").addEventListener("change", () => { if (editing && editing.tab === "news") majApercuForm(); });
+$("g-apercu-news").addEventListener("toggle", majApercuForm);
 $("form").onsubmit = e => {
   e.preventDefault();
   const t = editing.tab, n = KEYS[t], list = data[n];
@@ -1361,19 +1459,14 @@ $("form").onsubmit = e => {
   if (t === "boutique") {
     o = {icone: $("f-s-ico").value.trim(), texte: $("f-s-texte").value.trim(), description: $("f-s-desc").value.trim(),
          action: $("f-s-action").value.trim(), url: $("f-s-url").value.trim(), style: $("f-s-style").value};
-    if (formImage) { o.image = formImage; if (formNouvelle && formBlob) pending.set(formImage, formBlob); }
+    if (formImage) { o.image = formImage; if (formCadrage && formCadrage !== "50% 50%") o.cadrage = formCadrage; if (formNouvelle && formBlob) pending.set(formImage, formBlob); }
   } else {
     o = {date: $("f-date").value, titre: $("f-titre").value.trim()};
     if (t === "agenda") { o.details = $("f-details").value.trim(); if (getc("ce") !== "auto") o.couleur = getc("ce"); }
     else {
-      o.texte = $("f-texte").value.trim();
-      if (getc("cn") && !decoupeTitre(o.titre).tag) o.couleur = getc("cn");
-      if ($("f-masque").checked) o.masque = true;
-      if ($("f-pin").checked) { o.epingle = true; if ($("f-pin-fin").value) o.epingleJusquau = $("f-pin-fin").value; }
-      if (formImage) { o.image = formImage; if (formNouvelle && formBlob) pending.set(formImage, formBlob); }
-      if (formGalerie.length) { o.galerie = formGalerie.map(g => g.path); formGalerie.forEach(g => { if (g.nouvelle) pending.set(g.path, g.blob); }); }
-      const l = $("f-lien").value.trim();
-      if (l) { o.lien = l; o.texteLien = $("f-tl").value.trim(); }
+      o = lireFormNews();
+      if (formImage && formNouvelle && formBlob) pending.set(formImage, formBlob);
+      formGalerie.forEach(g => { if (g.nouvelle) pending.set(g.path, g.blob); });
     }
   }
   // Les champs que ce formulaire ne connaît pas (ajoutés à la main) sont conservés.
