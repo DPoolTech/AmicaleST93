@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mentions légales – Amicale ST93</title>
 <meta name="theme-color" content="#000000">
@@ -63,7 +65,7 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
   </section>
 </main>
 
-<script src="donnees.js"></script>
+<script>/*DONNEES*/document.write('<script src="donnees.js?v=' + Date.now() + '"><\/script>');</script>
 <script>
 const R = typeof REGLAGES !== "undefined" ? REGLAGES : {};
 const M = R.mentions || {}, C = R.contact || {};

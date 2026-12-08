@@ -8,6 +8,7 @@
 // Réglages généraux : titre, images, affichage des news, bouton de contact, mentions légales.
 const REGLAGES = {
   titre: "Amicale ST93",
+  miseAJour: "",
   adresseSite: "https://amicalest93.fr/",
   dispositionHaut: "bandeau",
   banniere: "images/logo_topsite.jpeg",
@@ -25,7 +26,7 @@ const REGLAGES = {
   degradeTeinte: 14,
   couleursEtiquettes: {"MARCHÉ DE NOËL":"rouge","PJ93":"vert","BOUTIQUE":"bleu","SITE":"orange"},
   contact: { icone: "✉️", texte: "Contacter le bureau", description: "", action: "Écrire", url: "https://tally.so/r/Nq7pRQ" },
-  mentions: { association: "Amicale ST93", forme: "Association régie par la loi du 1er juillet 1901", siege: "45 rue Carency 93000 Bobigny, Seine-Saint-Denis, France", rna: "", telephone: "", directeur: "", hebergeur: "GitHub Inc", hebergeurAdresse: "88 Colin P.Kelly Jr. Street San Francisco, CA 94107 Etats-Unis", hebergeurTel: "+1415-448-6673", hebergeurSite: "https://github.com" }
+  mentions: { association: "Amicale ST93", forme: "Association régie par la loi du 1er juillet 1901", siege: "", rna: "", telephone: "", directeur: "", hebergeur: "Cloudflare, Inc.", hebergeurAdresse: "101 Townsend St, San Francisco, CA 94107, États-Unis", hebergeurTel: "+1 650 319 8930", hebergeurSite: "https://www.cloudflare.com" }
 };
 
 // Cartes de la boutique : "icone", "texte", "description" et "action" s'affichent sur la carte.

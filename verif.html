@@ -1,22 +1,35 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#05080f">
 <title>Vérification de carte – Amicale ST93</title>
 <link rel="icon" href="icones/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="icones/favicon-32.png"><link rel="apple-touch-icon" href="icones/apple-touch-icon.png"><link rel="manifest" href="icones/site.webmanifest"><meta name="apple-mobile-web-app-title" content="Amicale ST93">
+<link rel="stylesheet" href="polices/polices.css">
 <style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#0a1228;color:#eef1f8;font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 18px calc(24px + env(safe-area-inset-bottom,0px));color:#eef1f8;font:17px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:radial-gradient(900px 520px at 50% -8%,#162c5c 0,transparent 70%),radial-gradient(700px 500px at 100% 100%,rgba(22,44,92,.45) 0,transparent 70%),#05080f}
 main{width:100%;max-width:440px;text-align:center}
-h1{font-size:1rem;font-weight:600;color:#d8b45c;margin:0 0 16px}
-.carte{padding:26px 20px;border-radius:18px;background:#13244a;border:2px solid var(--c,#a9b4cf)}
-.icone{font-size:3rem;line-height:1}
-h2{margin:8px 0 14px;font-size:1.6rem;color:var(--c,#eef1f8)}
-dl{margin:0;text-align:left;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
-dt{color:#a9b4cf}dd{margin:0;font-weight:700}
-p{color:#a9b4cf;font-size:.9rem}
+.entete{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 20px}
+.entete img{width:68px;height:68px}
+.entete div{text-align:left}
+.entete b{display:block;font:700 1.45rem/1.15 "Titres",Georgia,serif;color:#d8b45c}
+.entete span{font-size:.85rem;color:#a9b4cf}
+.carte{position:relative;padding:30px 22px 24px;border-radius:20px;background:rgba(15,30,61,.94);border:1px solid rgba(255,255,255,.12);border-top:4px solid var(--c,#a9b4cf);box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.icone{display:grid;place-items:center;width:84px;height:84px;margin:0 auto;border-radius:50%;color:var(--c,#a9b4cf);background:color-mix(in srgb,var(--c,#a9b4cf) 16%,transparent);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c,#a9b4cf) 45%,transparent)}
+.icone svg{width:46px;height:46px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h1{margin:14px 0 16px;font:700 1.75rem/1.2 "Titres",Georgia,serif;color:var(--c,#eef1f8)}
+dl{margin:0;text-align:left;display:grid;grid-template-columns:auto 1fr;gap:8px 16px;padding:16px 18px;border-radius:14px;background:rgba(0,0,0,.25)}
+dt{color:#a9b4cf}dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+p{color:#a9b4cf;font-size:.92rem;margin:14px 0 0}
+.cle{font-size:.75rem;opacity:.75;margin-top:22px}
+.cle a{color:#a9b4cf}
 </style></head><body><main>
-<h1>Amicale ST93 · Vérification de carte de membre</h1>
-<div class="carte" id="carte"><div class="icone" id="ic">🔎</div><h2 id="t">Vérification…</h2><div id="d"></div></div>
-<p id="n"></p><p style="font-size:.75rem">Clé de vérification : 7ECE-1374-EC58</p>
+<div class="entete"><img src="images/logo-st93.png" alt=""><div><b>Amicale ST93</b><span>Vérification de carte de membre</span></div></div>
+<div class="carte" id="carte"><div class="icone" id="ic" aria-hidden="true"></div><h1 id="t">Vérification…</h1><div id="d"></div></div>
+<p id="n" aria-live="polite"></p><p class="cle">Clé de vérification : 7ECE-1374-EC58 · <a href="./">amicalest93.fr</a></p>
 <script>
 const PUB={"kty":"EC","crv":"P-256","x":"trNGd10oSeHiqaYq6maUFsUARJUVf3lZXvkCDCTEO24","y":"Cd0yCgJ9aJodh5bmKrIokMEi75K7aSrj4sgP2fVNx1Q"};
 // Cartes révoquées : liste de numéros, gérée depuis la page de rédaction (onglet Cartes membres).
@@ -25,7 +38,11 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const octets=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));
 const fr=iso=>iso.split("-").reverse().join("/");
-function montrer(c,ic,t,d,n){$("carte").style.setProperty("--c",c);$("ic").textContent=ic;$("t").textContent=t;$("d").innerHTML=d||"";$("n").textContent=n||"";}
+const ICONES={"🔎":'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',"📷":'<path d="M3.5 8.5a2 2 0 0 1 2-2h2.2l1.6-2.2h5.4l1.6 2.2h2.2a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.6" r="3.4"/>',
+  "⚠️":'<path d="M12 4l9 15.5H3z"/><path d="M12 10v4.2M12 17h.01"/>',"⛔":'<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',"⌛":'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  "✅":'<circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.7 2.7L16.2 9.4"/>',"❌":'<circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/>'};
+function montrer(c,ic,t,d,n){$("carte").style.setProperty("--c",c);$("ic").innerHTML='<svg viewBox="0 0 24 24">'+(ICONES[ic]||"")+'</svg>';$("t").textContent=t;$("d").innerHTML=d||"";$("n").textContent=n||"";}
+montrer("#a9b4cf","🔎","Vérification…");
 (async()=>{
   const h=location.hash.slice(1)||(window.name.startsWith("verif:")?window.name.slice(6):"");
   if(!h)return montrer("#a9b4cf","📷","Aucune carte","","Scannez le QR code d’une carte avec l’appareil photo du téléphone.");

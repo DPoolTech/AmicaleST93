@@ -2,6 +2,10 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<style>html{display:none}</style>
+<script>/* Anti-piège : la page ne s'affiche jamais à l'intérieur d'un autre site */ if (window.self === window.top) document.documentElement.style.display = "block"; else window.top.location = window.self.location;</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Rédaction du site – Amicale ST93</title>
@@ -479,7 +483,7 @@ const riche = s => esc(s)
 const BLOCS = ["REGLAGES", "LIENS", "EVENEMENTS", "NEWS"];
 // Ordre d'écriture des champs connus. Tout autre champ est conservé à la suite : rien n'est jamais perdu.
 const ORDRE = {
-  REGLAGES: ["titre", "adresseSite", "dispositionHaut", "banniere", "banniereMobile", "fondEcran", "decorSaison", "piedDePage", "newsParPage", "newsLignesMax", "newsLignesMin", "epinglesMax", "joursNouveau", "degradeNoirGauche", "degradeNoirDroite", "degradeTeinte", "couleursEtiquettes", "contact", "mentions"],
+  REGLAGES: ["titre", "miseAJour", "adresseSite", "dispositionHaut", "banniere", "banniereMobile", "fondEcran", "decorSaison", "piedDePage", "newsParPage", "newsLignesMax", "newsLignesMin", "epinglesMax", "joursNouveau", "degradeNoirGauche", "degradeNoirDroite", "degradeTeinte", "couleursEtiquettes", "contact", "mentions"],
   LIENS: ["icone", "texte", "description", "action", "url", "style", "image"],
   EVENEMENTS: ["date", "titre", "details", "couleur"],
   NEWS: ["date", "titre", "texte", "rouge", "couleur", "epingle", "epingleJusquau", "masque", "image", "galerie", "lien", "texteLien"],
@@ -487,7 +491,7 @@ const ORDRE = {
   mentions: ["association", "forme", "siege", "rna", "telephone", "directeur", "hebergeur", "hebergeurAdresse", "hebergeurTel", "hebergeurSite"]
 };
 const DEF_REG = {
-  titre: "Amicale ST93", adresseSite: "https://amicalest93.fr/", dispositionHaut: "bandeau", banniere: "", banniereMobile: "", fondEcran: "", decorSaison: "auto", piedDePage: "Amicale ST93",
+  titre: "Amicale ST93", miseAJour: "", adresseSite: "https://amicalest93.fr/", dispositionHaut: "bandeau", banniere: "", banniereMobile: "", fondEcran: "", decorSaison: "auto", piedDePage: "Amicale ST93",
   newsParPage: 10, newsLignesMax: 7, newsLignesMin: 5, epinglesMax: 3, joursNouveau: 7, degradeNoirGauche: 60, degradeNoirDroite: 0, degradeTeinte: 14,
   couleursEtiquettes: {"MARCHÉ DE NOËL": "rouge", "PJ93": "vert", "BOUTIQUE": "bleu", "SITE": "orange"},
   contact: {icone: "✉️", texte: "Contacter le bureau", description: "", action: "Écrire", url: ""},
@@ -711,16 +715,17 @@ async function shrink(file, max = 1200) {
   const ctx = c.getContext("2d");
   ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
   ctx.drawImage(bmp, 0, 0, c.width, c.height);
-  return new Promise(r => c.toBlob(r, "image/jpeg", .85));
+  return new Promise(r => c.toBlob(b => b && b.type === "image/webp" ? r(b) : c.toBlob(r, "image/jpeg", .85), "image/webp", .82));
 }
+const extImage = b => b && b.type === "image/webp" ? ".webp" : ".jpg";
 const imagesUtilisees = () => new Set([...data.NEWS.flatMap(n => [n.image, ...(n.galerie || [])]), ...data.LIENS.map(l => l.image),
   data.REGLAGES.banniere, data.REGLAGES.banniereMobile, data.REGLAGES.fondEcran].filter(Boolean));
-async function nomLibre(nom, dossier = "images_news") {
+async function nomLibre(nom, dossier = "images_news", ext = ".jpg") {
   const base = nom.replace(/\.[^.]+$/, "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
     .replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "image";
   const pris = new Set([...imagesUtilisees(), ...pending.keys(), formImage, ...formGalerie.map(g => g.path)]);
   for (let k = 1; ; k++) {
-    const p = dossier + "/" + base + (k > 1 ? "-" + k : "") + ".jpg";
+    const p = dossier + "/" + base + (k > 1 ? "-" + k : "") + ext;
     if (!pris.has(p) && !(await getBlob(p))) return p;
   }
 }
@@ -810,7 +815,7 @@ async function renderPreview() {
   if (!txt.index) { $("site").srcdoc = "<p style='color:#fff;font-family:sans-serif;padding:20px'>index.html n’a pas été chargé : aperçu impossible.</p>"; return; }
   status("Préparation de l’aperçu…");
   await chargerPolicesAperçu();
-  let src = txt.index.replace(/<script src="donnees\.js[^"]*"><\/script>/, () => "<script>\n" + fichierDonnees(data, com) + "\n<\/script>");
+  let src = txt.index.replace(/<script>\/\*DONNEES\*\/[\s\S]*?<\/script>|<script src="donnees\.js[^"]*"><\/script>/, () => "<script>\n" + fichierDonnees(data, com) + "\n<\/script>");
   src = src.replace(/<link rel="stylesheet" href="polices\/polices\.css">/, () => "<!--polices-->");
   src = src.replace("<!--polices-->", () => policesAperçu);
   const paths = new Set([...src.matchAll(/"((?:images|images_news|images_boutique)\/[^"]+)"/g)].map(m => m[1]));
@@ -1188,7 +1193,7 @@ $("pane-reg").addEventListener("change", e => {
 async function choisirImageReg(el) {
   const f = el.files[0]; el.value = ""; if (!f) return;
   try {
-    const b = await shrink(f, 2000), p = await nomLibre(f.name, "images");
+    const b = await shrink(f, 2000), p = await nomLibre(f.name, "images", extImage(b));
     pending.set(p, b); setReg(el.dataset.img, p); renderReg(); touch();
   } catch (err) { status("⚠️ Image illisible : " + err.message, true); }
 }
@@ -1294,7 +1299,7 @@ $("galerie-liste").onclick = e => { const b = e.target.closest("button[data-k]")
 $("f-gal").onchange = async e => {
   const fichiers = [...e.target.files]; e.target.value = "";
   try {
-    for (const f of fichiers) { const blob = await shrink(f); formGalerie.push({path: await nomLibre(f.name), blob, nouvelle: true}); renderGalerie(); }
+    for (const f of fichiers) { const blob = await shrink(f); formGalerie.push({path: await nomLibre(f.name, "images_news", extImage(blob)), blob, nouvelle: true}); renderGalerie(); }
   } catch (err) { status("⚠️ Image illisible : " + err.message, true); }
 };
 function majCouleurForm() {
@@ -1345,7 +1350,7 @@ $("f-img").onchange = async e => {
   try {
     const shop = editing.tab === "boutique";
     formBlob = await shrink(f, shop ? 900 : 1200);
-    formImage = await nomLibre(f.name, shop ? "images_boutique" : "images_news"); formNouvelle = true;
+    formImage = await nomLibre(f.name, shop ? "images_boutique" : "images_news", extImage(formBlob)); formNouvelle = true;
     showImage();
   } catch (err) { status("⚠️ Image illisible : " + err.message, true); }
 };
@@ -1525,7 +1530,7 @@ async function save() {
     const change = Object.entries(actuels).filter(([k, v]) => v.some(x => x !== txt[k])).map(([k]) => k === "donnees" ? "donnees.js" : "verif.html");
     if (change.length && !confirm(change.join(" et ") + " a changé depuis son ouverture (modifié depuis un autre ordinateur ?).\nÉcraser avec vos modifications ?")) return;
     const sortie = {};
-    if (dirtyData) sortie.donnees = fichierDonnees(data, com);
+    if (dirtyData) { data.REGLAGES.miseAJour = today(); sortie.donnees = fichierDonnees(data, com); }
     if (dirtyVerif) sortie.verif = ecrireVerif((actuels.verif || [])[0] ?? txt.verif);
     const used = imagesUtilisees();
     const imgs = [...pending].filter(([p]) => used.has(p));
