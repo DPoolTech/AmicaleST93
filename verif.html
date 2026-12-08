@@ -12,7 +12,7 @@
 body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 18px calc(24px + env(safe-area-inset-bottom,0px));color:#eef1f8;font:17px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
   background:radial-gradient(900px 520px at 50% -8%,#162c5c 0,transparent 70%),radial-gradient(700px 500px at 100% 100%,rgba(22,44,92,.45) 0,transparent 70%),#05080f}
 main{width:100%;max-width:440px;text-align:center}
-.entete{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 20px}
+.entete{color:inherit;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 20px}
 .entete img{width:68px;height:68px}
 .entete div{text-align:left}
 .entete b{display:block;font:700 1.45rem/1.15 "Titres",Georgia,serif;color:#d8b45c}
@@ -27,7 +27,7 @@ p{color:#a9b4cf;font-size:.92rem;margin:14px 0 0}
 .cle{font-size:.75rem;opacity:.75;margin-top:22px}
 .cle a{color:#a9b4cf}
 </style></head><body><main>
-<div class="entete"><img src="images/logo-st93.png" alt=""><div><b>Amicale ST93</b><span>Vérification de carte de membre</span></div></div>
+<a class="entete" href="./" title="Accueil – Amicale ST93"><img src="images/logo-st93.png" alt=""><div><b>Amicale ST93</b><span>Vérification de carte de membre</span></div></a>
 <div class="carte" id="carte"><div class="icone" id="ic" aria-hidden="true"></div><h1 id="t">Vérification…</h1><div id="d"></div></div>
 <p id="n" aria-live="polite"></p><p class="cle">Clé de vérification : 7ECE-1374-EC58 · <a href="./">amicalest93.fr</a></p>
 <script>
