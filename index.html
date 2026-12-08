@@ -43,32 +43,43 @@ body.avec-fond{background-size:cover;background-position:center;background-attac
 body.avec-fond::before{content:"";position:fixed;inset:0;background:rgba(8,14,32,.55);z-index:-1}
 h1,h2{font-family:"Titres",Georgia,"Times New Roman",serif}
 
-nav{position:sticky;top:0;z-index:20;padding:env(safe-area-inset-top,0px) 8px 0;background:rgba(10,18,40,.88);
+nav.menu{position:sticky;top:0;z-index:20;padding:env(safe-area-inset-top,0px) 8px 0;transition:background .25s,box-shadow .25s;background:rgba(10,18,40,.88);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(216,180,92,.35);box-shadow:0 4px 16px rgba(0,0,0,.35)}
 .nav-in{display:flex;justify-content:center;gap:6px;max-width:780px;margin:0 auto}
-nav a{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;
+nav.menu .menu-lien{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;
   color:#fff;text-decoration:none;font-size:.92rem;font-weight:600;letter-spacing:.02em;opacity:.78;border-radius:10px 10px 0 0;
-  transition:opacity .15s,background .15s,color .15s;-webkit-tap-highlight-color:transparent}
-nav a::after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--gold);transform:scaleX(0);transition:transform .2s}
-nav a:hover{background:rgba(255,255,255,.09);opacity:1}
-nav a[aria-current]{opacity:1;color:var(--gold)}
-nav a[aria-current]::after{transform:scaleX(1)}
+  transition:opacity .15s,background .15s,color .15s,min-height .25s,font-size .25s;-webkit-tap-highlight-color:transparent}
+nav.menu .menu-lien::after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--gold);transform:scaleX(0);transition:transform .2s}
+nav.menu .menu-lien:hover{background:rgba(255,255,255,.09);opacity:1}
+nav.menu .menu-lien[aria-current]{opacity:1;color:var(--gold)}
+nav.menu .menu-lien[aria-current]::after{transform:scaleX(1)}
 .nav-ico{display:inline-flex;font-size:1.15rem;line-height:1}
 .ico{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.12em}
 h2 .ico{color:var(--gold);width:1.05em;height:1.05em}
-nav a .ico{width:1.2em;height:1.2em}
+nav.menu .menu-lien .ico{width:1.2em;height:1.2em}
 .pin .ico,.nb-photos .ico{width:1.05em;height:1.05em;vertical-align:-.18em}
 .note-pin .ico{width:1.35em;height:1.35em;color:var(--c,var(--gold))}
 .alu-onglets .ico{vertical-align:-.15em}
 @media (max-width:520px){
-  nav{padding-left:2px;padding-right:2px}
+  nav.menu{padding-left:2px;padding-right:2px}
   .nav-in{gap:0}
-  nav a{flex:1;flex-direction:column;gap:1px;padding:6px 2px;min-height:54px;font-size:.72rem;letter-spacing:0}
+  nav.menu .menu-lien{flex:1;flex-direction:column;gap:1px;padding:6px 2px;min-height:54px;font-size:.72rem;letter-spacing:0}
   .nav-ico{font-size:1.3rem}
-  nav a::after{left:22%;right:22%}
+  nav.menu .menu-lien::after{left:22%;right:22%}
 }
 
-.bandeau{background:#000;line-height:0}
+/* Menu compact au défilement : plus fin, avec le logo à gauche */
+.nav-in{position:relative}
+.nav-logo{position:absolute;left:0;top:50%;display:flex;align-items:center;gap:10px;color:var(--gold);text-decoration:none;font:700 1rem "Titres",Georgia,serif;opacity:0;pointer-events:none;transform:translate(-8px,-50%);transition:opacity .25s,transform .25s}
+.nav-logo img{width:34px;height:34px}
+nav.menu.compact{background:rgba(8,14,32,.95);box-shadow:0 6px 22px rgba(0,0,0,.5)}
+nav.menu.compact .menu-lien{min-height:42px;font-size:.88rem}
+@media (min-width:900px){nav.menu.compact .nav-logo{opacity:1;pointer-events:auto;transform:translate(0,-50%)}}
+@media (min-width:900px) and (max-width:1180px){nav.menu.compact .nav-logo span{display:none}}
+@media (max-width:520px){nav.menu.compact .menu-lien{min-height:46px;padding:4px 2px}nav.menu.compact .nav-ico{font-size:1.1rem}}
+
+.bandeau{position:relative;background:var(--fond);line-height:0}
+.bandeau::after{content:"";position:absolute;left:0;right:0;bottom:0;height:38%;background:linear-gradient(rgba(5,8,15,0),var(--fond));pointer-events:none}
 .bandeau img{display:block;width:100%;max-width:1400px;margin:0 auto;height:auto}
 [hidden]{display:none!important}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -98,7 +109,9 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--go
   .news-fig{flex:none;width:100%}
   .zoom img{max-height:240px}
 }
-.news-texte{line-height:1.6}
+.news-texte{line-height:1.6;transition:max-height .45s ease}
+@media (hover:hover){.news{transition:transform .2s ease,box-shadow .2s ease}html.anim .news.revele.vu{transition:opacity .6s ease,transform .2s ease,box-shadow .2s ease}
+  .news:hover,html.anim .news.revele.vu:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,0,0,.4)}}
 .news-texte.coupe:not(.ouvert){max-height:calc(var(--news-lignes,7) * 1.6em + 6px);overflow:hidden;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
 .plus{margin:2px 0 6px;padding:4px 0;border:0;background:none;color:var(--acc);font:inherit;font-size:.92rem;font-weight:600;cursor:pointer}
 .plus:hover{text-decoration:underline}
@@ -149,12 +162,16 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--go
 .ev.cc .badge span{background:var(--c);color:#1a1a1a}
 
 .boutique{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
-.carte{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:24px 16px 18px;border-radius:16px;color:#fff;text-decoration:none;
-  background:linear-gradient(160deg,rgba(127,168,255,.24),rgba(22,55,111,.6));border:1px solid rgba(127,168,255,.38);
-  box-shadow:0 6px 18px rgba(0,0,0,.3);transition:transform .15s,box-shadow .15s,border-color .15s}
-.carte.alt{background:linear-gradient(160deg,rgba(224,35,63,.3),rgba(138,13,32,.6));border-color:rgba(224,35,63,.55)}
-.carte:hover{transform:translateY(-4px);box-shadow:0 14px 26px rgba(0,0,0,.45);border-color:var(--gold)}
-.carte-ico{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.14);font-size:2rem;line-height:1;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.carte{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:24px 16px 18px;border-radius:16px;color:#fff;text-decoration:none;
+  background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(0,0,0,.28));border:1px solid var(--bd);
+  box-shadow:0 6px 18px rgba(0,0,0,.3);transition:transform .2s,box-shadow .2s,border-color .2s}
+.carte::before{content:"";position:absolute;left:18%;right:18%;top:0;height:2px;border-radius:0 0 2px 2px;background:var(--gold);opacity:.55;transition:opacity .2s,left .2s,right .2s}
+.carte.alt::before{background:#ff6b5e}
+.carte.horizontale::before{display:none}
+.carte:hover{transform:translateY(-4px);box-shadow:0 14px 28px rgba(0,0,0,.45);border-color:rgba(216,180,92,.7)}
+.carte:hover::before{opacity:1;left:8%;right:8%}
+.carte-ico{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:rgba(216,180,92,.12);font-size:2rem;line-height:1;box-shadow:inset 0 0 0 1px rgba(216,180,92,.5)}
+.carte.alt .carte-ico{background:rgba(224,35,63,.14);box-shadow:inset 0 0 0 1px rgba(255,107,94,.55)}
 .carte-titre{font-family:"Titres",Georgia,serif;font-size:1.2rem;font-weight:700;line-height:1.25}
 .carte-desc{font-size:.9rem;color:var(--mut)}
 .carte-go{margin-top:auto;padding-top:8px;font-size:.9rem;font-weight:600;color:var(--gold)}
@@ -200,8 +217,20 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--go
 .agenda-liste .ev .tag{font-size:.82rem;margin-top:0;line-height:1.35}
 .agenda-liste .ev .ev-delai{display:block;margin:0;padding:0;border:0;background:none;border-radius:0;font-size:.7rem;font-weight:700;line-height:1.1;white-space:nowrap}
 #agenda-plus{margin-top:8px}
+.agenda-liste .ev.premier{padding:12px 16px;background:linear-gradient(120deg,rgba(216,180,92,.16),rgba(255,255,255,.04) 70%);box-shadow:0 0 0 1px rgba(216,180,92,.45),0 0 26px rgba(216,180,92,.16)}
+.agenda-liste .ev.premier .badge{width:62px}
+.agenda-liste .ev.premier .badge b{height:34px;font-size:1.5rem}
+.agenda-liste .ev.premier .ev-titre{font-size:1.2rem}
+.ev-compte{display:inline-block;margin:0 0 4px;padding:1px 10px;border-radius:999px;background:var(--gold);color:#1a1a1a;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.alu.d-bandeau .agenda-liste .ev.premier,.alu.d-separe .agenda-liste .ev.premier{flex-basis:min(82vw,300px)}
 @media (max-width:700px){.alu.d-colonnes:not(.solo){display:block}.alu.d-colonnes:not(.solo) .alu-col+.alu-col{margin-top:18px}}
 .empty{color:var(--mut);margin:0}
+/* Emplacements animés pendant le chargement du contenu */
+.squelette{height:62px;border-radius:12px;background:linear-gradient(90deg,rgba(255,255,255,.04) 25%,rgba(255,255,255,.1) 50%,rgba(255,255,255,.04) 75%) 0 0/200% 100%;animation:charge 1.3s linear infinite}
+.alu.d-bandeau .squelette,.alu.d-separe .squelette{flex:0 0 min(76vw,236px)}
+.squelette.grand{height:220px;margin-bottom:18px}
+@keyframes charge{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.squelette{animation:none}}
 a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .etiquette{display:inline-block;margin:0 0 6px;padding:2px 10px;border-radius:999px;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
   color:var(--c,var(--gold));border:1px solid color-mix(in srgb,var(--c,var(--gold)) 55%,transparent);background:color-mix(in srgb,var(--c,var(--gold)) 12%,transparent)}
@@ -219,6 +248,7 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .carte-photo img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s}
 .carte:hover .carte-photo img{transform:scale(1.05)}
 .bandeau picture{display:block}
+#banniere:not([src]){visibility:hidden}
 /* News à la une : la plus récente, image en grand au-dessus du texte */
 .news.une{padding:20px 22px 18px}
 .news.une .news-contenu{flex-direction:column;gap:14px}
@@ -227,7 +257,6 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .news.une h3{font-size:1.6rem}
 .nouveau{display:inline-block;margin:0 6px 8px 0;padding:2px 10px;border-radius:999px;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--gold);color:#1a1a1a}
 .news-tete .pin,.news-tete .etiquette{margin-right:6px}
-.pied-logo{width:30px;height:30px;vertical-align:middle;margin-right:8px}
 .filigrane{position:relative;overflow:hidden}
 .filigrane>*{position:relative;z-index:1}
 .filigrane::before{content:"";position:absolute;z-index:0;right:-50px;top:50%;width:250px;height:250px;transform:translateY(-50%);background:url("images/logo-st93.png") center/contain no-repeat;opacity:.08;pointer-events:none}
@@ -242,8 +271,17 @@ html.anim .revele.vu{opacity:1;transform:none}
 #decor.trefle span{color:#5fd39a;opacity:.45}
 @keyframes tombe{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(28px,55vh) rotate(180deg)}100%{transform:translate(-12px,112vh) rotate(360deg)}}
 body.saison-stpatrick h2::after{background:linear-gradient(90deg,#5fd39a,transparent)}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.carte,nav a,nav a::after{transition:none}.news.flash{animation:none;outline:2px solid var(--c,var(--gold))}}
-footer{text-align:center;color:rgba(255,255,255,.75);font-size:.85rem;padding:12px 0 calc(28px + env(safe-area-inset-bottom,0px))}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.carte,nav.menu,.menu-lien,.menu-lien::after,.nav-logo,.news,.news-texte{transition:none!important}.news.flash{animation:none;outline:2px solid var(--c,var(--gold))}}
+footer.pied{margin-top:28px;padding:30px 16px calc(26px + env(safe-area-inset-bottom,0px));text-align:center;color:rgba(255,255,255,.75);font-size:.88rem;
+  background:linear-gradient(rgba(10,18,40,0),rgba(10,18,40,.85));border-top:1px solid transparent;border-image:linear-gradient(90deg,transparent,rgba(216,180,92,.6),transparent) 1}
+.pied-in{max-width:780px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:12px}
+.pied-logo{width:72px;height:72px}
+.pied-nom b{display:block;font:700 1.25rem "Titres",Georgia,serif;color:var(--gold)}
+.pied-nom span{font-size:.8rem;color:var(--mut)}
+.pied-liens{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 20px}
+.pied-liens a{color:var(--txt);font-weight:600;text-decoration:none}
+.pied-liens a:hover{color:var(--gold)}
+.pied-bas{display:flex;align-items:center;gap:6px;font-size:.8rem}
 footer a{color:inherit;text-decoration:none}
 footer a:hover{text-decoration:underline}
 .cadenas{display:inline-flex;vertical-align:middle;margin-left:10px;padding:4px;border-radius:6px;opacity:.3;transition:opacity .15s}
@@ -266,12 +304,13 @@ footer a:hover{text-decoration:underline}
   <picture><source id="banniere-mobile" media="(max-width:600px)"><img id="banniere" alt="Amicale ST93 – Solidarité, Partage, Passion"></picture>
 </header>
 
-<nav aria-label="Menu principal">
+<nav class="menu" aria-label="Menu principal">
   <div class="nav-in">
-    <a href="#news"><span class="nav-ico"><svg class="ico" aria-hidden="true"><use href="#i-news"/></svg></span>News</a>
-    <a href="#agenda"><span class="nav-ico"><svg class="ico" aria-hidden="true"><use href="#i-agenda"/></svg></span>Agenda</a>
-    <a href="#boutique"><span class="nav-ico"><svg class="ico" aria-hidden="true"><use href="#i-boutique"/></svg></span>Boutique</a>
-    <a href="#contact"><span class="nav-ico"><svg class="ico" aria-hidden="true"><use href="#i-contact"/></svg></span>Contact</a>
+    <a class="nav-logo" href="#" aria-label="Haut de page" tabindex="-1"><img src="images/logo-st93.png" alt="" width="34" height="34"><span>Amicale ST93</span></a>
+    <a class="menu-lien" href="#news"><span class="nav-ico"><svg class="ico" aria-hidden="true"><use href="#i-news"/></svg></span>News</a>
+    <a class="menu-lien" href="#agenda"><span class="nav-ico"><svg class="ico" aria-hidden="true"><use href="#i-agenda"/></svg></span>Agenda</a>
+    <a class="menu-lien" href="#boutique"><span class="nav-ico"><svg class="ico" aria-hidden="true"><use href="#i-boutique"/></svg></span>Boutique</a>
+    <a class="menu-lien" href="#contact"><span class="nav-ico"><svg class="ico" aria-hidden="true"><use href="#i-contact"/></svg></span>Contact</a>
   </div>
 </nav>
 
@@ -280,7 +319,7 @@ footer a:hover{text-decoration:underline}
     <div class="alu-onglets" role="tablist" aria-label="À ne pas manquer" hidden><button type="button" role="tab" data-o="agenda" aria-selected="true"><svg class="ico" aria-hidden="true"><use href="#i-agenda"/></svg> Agenda</button><button type="button" role="tab" data-o="epingles" aria-selected="false"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg> À ne pas manquer</button></div>
     <div class="alu-col" id="agenda-col">
       <h2 id="agenda"><svg class="ico" aria-hidden="true"><use href="#i-agenda"/></svg> Prochains évènements</h2>
-      <div class="agenda-liste" id="agenda-liste"></div>
+      <div class="agenda-liste" id="agenda-liste"><div class="squelette"></div><div class="squelette"></div><div class="squelette"></div></div>
       <button type="button" class="plus" id="agenda-plus" aria-expanded="false" hidden></button>
     </div>
     <div class="alu-col" id="epingles-col" hidden>
@@ -288,7 +327,7 @@ footer a:hover{text-decoration:underline}
       <div id="epingles" role="region" aria-label="News épinglées"></div>
     </div>
   </section>
-  <section id="news-sec"><h2 id="news"><svg class="ico" aria-hidden="true"><use href="#i-news"/></svg> News</h2><div id="news-liste"></div><nav class="pg" id="news-pages" aria-label="Pages de news" hidden></nav></section>
+  <section id="news-sec"><h2 id="news"><svg class="ico" aria-hidden="true"><use href="#i-news"/></svg> News</h2><div id="news-liste"><div class="squelette grand"></div><div class="squelette grand"></div></div><nav class="pg" id="news-pages" aria-label="Pages de news" hidden></nav></section>
   <section class="revele"><h2 id="boutique"><svg class="ico" aria-hidden="true"><use href="#i-boutique"/></svg> Boutique &amp; réservations</h2><div class="boutique" id="liens"></div></section>
   <section class="revele filigrane">
     <h2 id="contact"><svg class="ico" aria-hidden="true"><use href="#i-contact"/></svg> Contacter le bureau</h2>
@@ -296,7 +335,14 @@ footer a:hover{text-decoration:underline}
     <div id="contact-btn"></div>
   </section>
 </div>
-<footer><img class="pied-logo" src="images/logo-st93.png" alt="" width="30" height="30"><span id="pied"></span><span id="maj"></span> · <a href="mentions-legales.html">Mentions légales</a><a class="cadenas" href="admin-amicalest93.html" title="Rédaction du site" aria-label="Rédaction du site (réservé au bureau)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a5 5 0 0 0-5 5v4H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5zm-3 9V6a3 3 0 1 1 6 0v4H9z"/></svg></a></footer>
+<footer class="pied">
+  <div class="pied-in">
+    <img class="pied-logo" src="images/logo-st93.png" alt="" width="72" height="72">
+    <div class="pied-nom"><b id="pied"></b><span id="maj"></span></div>
+    <nav class="pied-liens" aria-label="Liens rapides"><a href="#news">News</a><a href="#agenda">Agenda</a><a href="#boutique">Boutique</a><a href="#contact">Contact</a></nav>
+    <div class="pied-bas"><a href="mentions-legales.html">Mentions légales</a><a class="cadenas" href="admin-amicalest93.html" title="Rédaction du site" aria-label="Rédaction du site (réservé au bureau)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a5 5 0 0 0-5 5v4H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5zm-3 9V6a3 3 0 1 1 6 0v4H9z"/></svg></a></div>
+  </div>
+</footer>
 
 <dialog id="lightbox" aria-label="Image agrandie">
   <div class="lb"><button type="button" class="lb-x" aria-label="Fermer">×</button>
@@ -448,10 +494,18 @@ const clicNews = e => {
   }
   const m = e.target.closest(".plus");
   if (m) {
-    const ouvert = m.previousElementSibling.classList.toggle("ouvert");
-    m.setAttribute("aria-expanded", ouvert);
-    m.textContent = ouvert ? "Réduire la news" : "Afficher toute la news";
-    if (!ouvert) m.closest(".news").scrollIntoView({block: "nearest"});
+    const t = m.previousElementSibling, ouvrir = !t.classList.contains("ouvert");
+    // Ouverture / fermeture en glissé : on anime la hauteur entre la version coupée et le texte entier
+    if (ouvrir) {
+      const depart = t.offsetHeight; t.classList.add("ouvert"); const fin = t.scrollHeight;
+      t.style.maxHeight = depart + "px"; void t.offsetHeight; t.style.maxHeight = fin + "px";
+      t.addEventListener("transitionend", () => { if (t.classList.contains("ouvert")) t.style.maxHeight = ""; }, {once: true});
+    } else {
+      t.style.maxHeight = t.scrollHeight + "px"; void t.offsetHeight; t.classList.remove("ouvert"); t.style.maxHeight = "";
+      m.closest(".news").scrollIntoView({block: "nearest", behavior: BOUGE ? "smooth" : "auto"});
+    }
+    m.setAttribute("aria-expanded", ouvrir);
+    m.textContent = ouvrir ? "Réduire la news" : "Afficher toute la news";
   }
 };
 $("news-liste").addEventListener("click", clicNews);
@@ -545,11 +599,12 @@ $("agenda-liste").innerHTML = aVenir.length ? aVenir.map((e, i) => {
   const mois = isNaN(d) ? "" : d.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "");
   const n = isNaN(d) ? null : Math.round((d - jourRef) / 86400000);
   const delai = n === null ? "" : n === 0 ? "Aujourd'hui" : n === 1 ? "Demain" : `J-${n}`;
+  const compte = n === null ? "" : n === 0 ? "C’est aujourd’hui !" : n === 1 ? "C’est demain" : `Dans ${n} jours`;
   const c = e.couleur || "auto";
   const cls = c === "or" || (c === "auto" && i === 0) ? " prochain" : c === "auto" || c === "rouge" ? "" : " cc c-" + esc(c);
-  return `<div class="ev${cls}${i >= AGENDA_MAX ? " au-dela" : ""}"><div class="ev-date"><div class="badge"><b>${jour}</b><span>${esc(mois)}</span></div>` +
-    (delai ? `<span class="ev-delai">${esc(delai)}</span>` : "") + `</div>` +
-    `<div class="ev-corps"><span class="ev-titre">${esc(e.titre)}</span>` +
+  return `<div class="ev${cls}${i === 0 ? " premier" : ""}${i >= AGENDA_MAX ? " au-dela" : ""}"><div class="ev-date"><div class="badge"><b>${jour}</b><span>${esc(mois)}</span></div>` +
+    (delai && i > 0 ? `<span class="ev-delai">${esc(delai)}</span>` : "") + `</div>` +
+    `<div class="ev-corps">${i === 0 && compte ? `<span class="ev-compte">${esc(compte)}</span>` : ""}<span class="ev-titre">${esc(e.titre)}</span>` +
     (e.details ? `<div class="tag">${esc(e.details)}</div>` : "") + `</div></div>`;
 }).join("") : `<p class="empty">Aucun évènement programmé pour l’instant.</p>`;
 if (DISPO === "bandeau" || DISPO === "separe") $("agenda-liste").classList.add("tout");   // tout défile horizontalement
@@ -566,13 +621,13 @@ $("contact-btn").innerHTML = !CONTACT.url ? "" :
   (CONTACT.description ? `<span class="carte-desc">${esc(CONTACT.description)}</span>` : "") + `</span>` +
   `<span class="carte-go">${esc(CONTACT.action || "Écrire")} →</span></a>`;
 $("pied").textContent = PIED_DE_PAGE;
-if (/^\d{4}-\d{2}-\d{2}$/.test(R.miseAJour || "")) $("maj").textContent = " · Mis à jour le " + new Date(R.miseAJour + "T12:00:00").toLocaleDateString("fr-FR", {day: "numeric", month: "long", year: "numeric"});
+if (/^\d{4}-\d{2}-\d{2}$/.test(R.miseAJour || "")) $("maj").textContent = "Mis à jour le " + new Date(R.miseAJour + "T12:00:00").toLocaleDateString("fr-FR", {day: "numeric", month: "long", year: "numeric"});
 suivreAncre();
 
 /* Menu : met en évidence la rubrique en cours de lecture */
 (function(){
-  const nav = document.querySelector("nav");
-  const liens = [...nav.querySelectorAll("a")];
+  const nav = document.querySelector("nav.menu");
+  const liens = [...nav.querySelectorAll(".menu-lien")];
   const cibles = liens.map(a => $(a.getAttribute("href").slice(1)));
   let attente = false;
   function maj(){
@@ -586,6 +641,7 @@ suivreAncre();
     });
     if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) actif = liens.length - 1;
     liens.forEach((a, i) => i === actif ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+    nav.classList.toggle("compact", window.scrollY > ($("banniere").offsetHeight || 120) - 10);
   }
   const demande = () => { if (!attente) { attente = true; requestAnimationFrame(maj); } };
   addEventListener("scroll", demande, { passive: true });
